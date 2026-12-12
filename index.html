@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aurelia Ridge Farm — Heritage Livestock, Huskies &amp; Artisan Harvest</title>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            appleDark: '#000000',
+            appleDarkCard: '#161617',
+            appleLight: '#F5F5F7',
+            appleBlue: '#0071E3',
+            appleBlueHover: '#0077ED',
+            appleGrayText: '#86868B',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    /* Apple Glassmorphism */
+    .apple-nav {
+      background: rgba(251, 251, 253, 0.78);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+    }
+
+    .apple-glass-dark {
+      background: rgba(22, 22, 23, 0.75);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+    }
+
+    /* Subtle Parallax Hero Zoom */
+    .hero-media {
+      transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    section:hover .hero-media {
+      transform: scale(1.03);
+    }
+
+    /* Apple Card Elevation */
+    .apple-card {
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .apple-card:hover {
+      transform: translateY(-6px);
+    }
+
+    /* Hide scrollbars cleanly where needed */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Custom subtle fade-in */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-white text-[#1D1D1F] selection:bg-[#0071E3] selection:text-white">
+
+  <!-- =========================================================
+       STICKY GLASSMORPHIC NAVIGATION BAR
+  ========================================================== -->
+  <header class="fixed top-0 left-0 right-0 z-40 apple-nav border-b border-black/10 transition-all">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <a href="#top" class="flex items-center gap-2.5 group">
+        <div class="w-7 h-7 rounded-full bg-black text-white flex items-center justify-center transition-transform group-hover:scale-105">
+          <i data-lucide="sprout" class="w-4 h-4"></i>
+        </div>
+        <span class="font-semibold tracking-tight text-sm sm:text-base text-[#1D1D1F]">Aurelia Ridge</span>
+      </a>
+
+      <!-- Desktop Jump Links -->
+      <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-[#1D1D1F]/80">
+        <a href="#huskies" class="hover:text-[#0071E3] transition-colors">Huskies</a>
+        <a href="#goats" class="hover:text-[#0071E3] transition-colors">Goats</a>
+        <a href="#poultry" class="hover:text-[#0071E3] transition-colors">Poultry</a>
+        <a href="#rabbits" class="hover:text-[#0071E3] transition-colors">Rabbits</a>
+        <a href="#products" class="hover:text-[#0071E3] transition-colors">Milk &amp; Eggs</a>
+      </nav>
+
+      <!-- Action Pills -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button onclick="openContactModal()" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-[#1D1D1F]/80 hover:text-[#0071E3] px-3 py-1.5 rounded-full transition-colors">
+          Contact
+        </button>
+        <button onclick="openBookingModal()" class="bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-medium px-4 py-1.5 rounded-full shadow-sm transition-all active:scale-95">
+          Book Farm Visit
+        </button>
+        <button onclick="openAdminGate()" title="Admin Control Centre" class="relative inline-flex items-center gap-1.5 text-xs font-medium bg-black/5 hover:bg-black/10 text-[#1D1D1F] px-3 py-1.5 rounded-full transition-colors">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Admin</span>
+          <span id="adminBadgeCount" class="hidden w-2 h-2 rounded-full bg-[#0071E3]"></span>
+        </button>
+        <!-- Mobile Menu Toggle -->
+        <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-full hover:bg-black/5">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Nav -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-black/10 bg-white/95 backdrop-blur-xl px-6 py-4 space-y-3 text-sm font-medium">
+      <a href="#huskies" onclick="toggleMobileMenu()" class="block py-1 text-[#1D1D1F]">Siberian Huskies</a>
+      <a href="#goats" onclick="toggleMobileMenu()" class="block py-1 text-[#1D1D1F]">Pedigree Goats</a>
+      <a href="#poultry" onclick="toggleMobileMenu()" class="block py-1 text-[#1D1D1F]">Chickens, Turkeys &amp; Ducks</a>
+      <a href="#rabbits" onclick="toggleMobileMenu()" class="block py-1 text-[#1D1D1F]">Heritage Rabbits</a>
+      <a href="#products" onclick="toggleMobileMenu()" class="block py-1 text-[#1D1D1F]">Fresh Goat Milk &amp; Eggs</a>
+      <div class="pt-2 border-t border-black/10 flex gap-3">
+        <button onclick="toggleMobileMenu(); openContactModal()" class="flex-1 py-2 rounded-full border border-black/15 text-xs font-medium">Contact Farm</button>
+        <button onclick="toggleMobileMenu(); openAdminGate()" class="flex-1 py-2 rounded-full bg-black text-white text-xs font-medium">Control Centre</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       HERO SECTION — APPLE KEYNOTE FULL-BLEED INTRO
+  ========================================================== -->
+  <section id="top" class="relative min-h-screen flex flex-col justify-between pt-24 pb-16 px-4 sm:px-6 lg:px-8 bg-black text-white overflow-hidden">
+    <!-- Subtle Ambient Background Image -->
+    <div class="absolute inset-0 z-0">
+      <img
+        src="https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=2000&q=80"
+        onerror="this.src='https://placehold.co/1920x1080/0a0a0a/ffffff?text=Aurelia+Ridge+Farm'"
+        alt="Aurelia Ridge Pasture at Dawn"
+        class="w-full h-full object-cover opacity-45 hero-media"
+      />
+      <div class="absolute inset-0 bg-gradient-to-b from-black/75 via-black/40 to-black"></div>
+    </div>
+
+    <!-- Top Notice Pill -->
+    <div class="relative z-10 max-w-4xl mx-auto text-center mt-6 animate-fade-up">
+      <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-medium bg-white/10 border border-white/15 text-white/90 backdrop-blur-md">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        In-Person Farm Gate Visits Open · No Online Shipping — Meet Before You Adopt
+      </span>
+    </div>
+
+    <!-- Center Display Typography -->
+    <div class="relative z-10 max-w-5xl mx-auto text-center my-auto py-12 animate-fade-up">
+      <h1 class="text-5xl sm:text-7xl lg:text-8xl font-semibold tracking-tight leading-[1.04]">
+        Raised with precision.<br />
+        <span class="bg-gradient-to-r from-white via-white to-white/50 bg-clip-text text-transparent">Chosen in person.</span>
+      </h1>
+      <p class="mt-6 text-lg sm:text-2xl text-[#A1A1A6] max-w-2xl mx-auto font-normal leading-relaxed">
+        Explore our pedigree Siberian Huskies, dairy &amp; meat goats, heritage poultry, rabbits, and daily morning milk &amp; egg harvests. Reserve your interest online and experience the farm firsthand.
+      </p>
+
+      <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
+        <button onclick="openBookingModal()" class="bg-[#0071E3] hover:bg-[#0077ED] text-white font-medium text-sm sm:text-base px-7 py-3.5 rounded-full transition-all shadow-lg shadow-[#0071E3]/25 active:scale-95">
+          Book a Private Farm Visit
+        </button>
+        <a href="#huskies" class="bg-white/10 hover:bg-white/15 border border-white/20 text-white font-medium text-sm sm:text-base px-7 py-3.5 rounded-full backdrop-blur-md transition-all">
+          Explore the Showcase
+        </a>
+      </div>
+    </div>
+
+    <!-- Bottom Live Farm Telemetry Strip -->
+    <div class="relative z-10 max-w-5xl mx-auto w-full grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-white/15 text-center">
+      <div>
+        <div id="statTotalAnimals" class="text-2xl sm:text-3xl font-semibold text-white">14</div>
+        <div class="text-xs text-[#86868B] mt-1">Showcased Livestock</div>
+      </div>
+      <div>
+        <div class="text-2xl sm:text-3xl font-semibold text-white">100%</div>
+        <div class="text-xs text-[#86868B] mt-1">Farm-Gate Direct</div>
+      </div>
+      <div>
+        <div class="text-2xl sm:text-3xl font-semibold text-white">6:30 AM</div>
+        <div class="text-xs text-[#86868B] mt-1">Daily Milk &amp; Egg Harvest</div>
+      </div>
+      <div>
+        <div id="statInterestCount" class="text-2xl sm:text-3xl font-semibold text-emerald-400">48</div>
+        <div class="text-xs text-[#86868B] mt-1">Active Visitor Interests</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 1: SIBERIAN HUSKIES (DARK APPLE PRO THEME)
+  ========================================================== -->
+  <section id="huskies" class="py-24 sm:py-32 px-4 sm:px-6 lg:px-8 bg-[#000000] text-white border-t border-white/10">
+    <div class="max-w-7xl mx-auto">
+      <!-- Category Header -->
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <p class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-[#2997FF]">Pedigree Companions</p>
+        <h2 class="mt-2 text-4xl sm:text-6xl font-semibold tracking-tight">Siberian Huskies.</h2>
+        <p class="mt-4 text-lg sm:text-xl text-[#86868B] leading-relaxed">
+          Striking bi-eyed &amp; blue-eyed bloodlines raised on open pasture with early socialization, health clearances, and unmatched temperament.
+        </p>
+      </div>
+
+      <!-- Dynamic Husky Cards Grid -->
+      <div id="grid-huskies" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 2: PEDIGREE GOATS (CONTRASTING LIGHT STUDIO THEME)
+  ========================================================== -->
+  <section id="goats" class="py-24 sm:py-32 px-4 sm:px-6 lg:px-8 bg-[#F5F5F7] text-[#1D1D1F]">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <p class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-[#0071E3]">Dairy &amp; Meat Bloodlines</p>
+        <h2 class="mt-2 text-4xl sm:text-6xl font-semibold tracking-tight">Heritage Goats.</h2>
+        <p class="mt-4 text-lg sm:text-xl text-[#6E6E73] leading-relaxed">
+          High-butterfat Alpine &amp; Saanen dairy does alongside muscular Boer breeding stock. Inspect conformation and temperament in person at our barns.
+        </p>
+      </div>
+
+      <!-- Dynamic Goats Cards Grid -->
+      <div id="grid-goats" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 3: POULTRY — CHICKENS, TURKEYS & DUCKS (PURE WHITE THEME + TABS)
+  ========================================================== -->
+  <section id="poultry" class="py-24 sm:py-32 px-4 sm:px-6 lg:px-8 bg-white text-[#1D1D1F] border-t border-black/5">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center max-w-3xl mx-auto mb-10">
+        <p class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-[#0071E3]">Free-Range Flocks</p>
+        <h2 class="mt-2 text-4xl sm:text-6xl font-semibold tracking-tight">Chickens, Turkeys &amp; Ducks.</h2>
+        <p class="mt-4 text-lg sm:text-xl text-[#6E6E73] leading-relaxed">
+          Pasture-foraged layers, heritage Bourbon Red turkeys, and prized Pekin &amp; Indian Runner ducks available for farm-gate pickup.
+        </p>
+      </div>
+
+      <!-- Apple Segmented Control Filter -->
+      <div class="flex justify-center mb-14">
+        <div class="inline-flex p-1.5 rounded-full bg-[#F5F5F7] border border-black/5">
+          <button onclick="filterPoultry('all')" id="tab-poultry-all" class="poultry-tab px-5 py-2 rounded-full text-xs sm:text-sm font-medium bg-white text-[#1D1D1F] shadow-sm transition-all">
+            All Poultry
+          </button>
+          <button onclick="filterPoultry('chickens')" id="tab-poultry-chickens" class="poultry-tab px-5 py-2 rounded-full text-xs sm:text-sm font-medium text-[#6E6E73] hover:text-[#1D1D1F] transition-all">
+            Chickens
+          </button>
+          <button onclick="filterPoultry('turkeys')" id="tab-poultry-turkeys" class="poultry-tab px-5 py-2 rounded-full text-xs sm:text-sm font-medium text-[#6E6E73] hover:text-[#1D1D1F] transition-all">
+            Turkeys
+          </button>
+          <button onclick="filterPoultry('ducks')" id="tab-poultry-ducks" class="poultry-tab px-5 py-2 rounded-full text-xs sm:text-sm font-medium text-[#6E6E73] hover:text-[#1D1D1F] transition-all">
+            Ducks
+          </button>
+        </div>
+      </div>
+
+      <!-- Dynamic Poultry Cards Grid -->
+      <div id="grid-poultry" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 4: RABBITS (SLEEK DARK SLATE THEME)
+  ========================================================== -->
+  <section id="rabbits" class="py-24 sm:py-32 px-4 sm:px-6 lg:px-8 bg-[#111113] text-white">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <p class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-[#2997FF]">Gentle &amp; Productive</p>
+        <h2 class="mt-2 text-4xl sm:text-6xl font-semibold tracking-tight">Aurelia Rabbits.</h2>
+        <p class="mt-4 text-lg sm:text-xl text-[#86868B] leading-relaxed">
+          Purebred New Zealand Whites, Flemish Giants, and velvety Rex rabbits raised in spotless, ventilated timber hutches.
+        </p>
+      </div>
+
+      <!-- Dynamic Rabbits Cards Grid -->
+      <div id="grid-rabbits" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 5: FARM PRODUCTS — GOAT MILK & ARTISAN EGGS (WARM LIGHT THEME)
+  ========================================================== -->
+  <section id="products" class="py-24 sm:py-32 px-4 sm:px-6 lg:px-8 bg-[#F5F5F7] text-[#1D1D1F]">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-700 mb-3">
+          Available at the Farm Gate · Collected Daily
+        </span>
+        <h2 class="text-4xl sm:text-6xl font-semibold tracking-tight">Raw Goat Milk &amp; Pasture Eggs.</h2>
+        <p class="mt-4 text-lg sm:text-xl text-[#6E6E73] leading-relaxed">
+          Chilled raw whole goat milk and rich golden-yolk chicken, duck, and turkey eggs. Reserve your crate online and collect fresh at the farm store.
+        </p>
+      </div>
+
+      <!-- Dynamic Products Grid -->
+      <div id="grid-products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       FARM VISIT INVITATION & DIRECT CONTACT BANNER
+  ========================================================== -->
+  <section class="py-24 px-4 sm:px-6 lg:px-8 bg-black text-white border-t border-white/10">
+    <div class="max-w-5xl mx-auto rounded-3xl bg-[#161617] border border-white/10 p-8 sm:p-14 text-center">
+      <p class="text-xs font-semibold uppercase tracking-widest text-[#2997FF]">Experience Aurelia Ridge</p>
+      <h3 class="mt-3 text-3xl sm:text-5xl font-semibold tracking-tight">Come walk the pastures before you decide.</h3>
+      <p class="mt-4 text-base sm:text-lg text-[#86868B] max-w-2xl mx-auto">
+        Every animal adoption and farm-gate purchase happens in person so you can verify health, temperament, and lineage directly with our herdsmen.
+      </p>
+      <div class="mt-8 flex flex-wrap justify-center gap-4">
+        <button onclick="openBookingModal()" class="bg-[#0071E3] hover:bg-[#0077ED] text-white font-medium px-7 py-3.5 rounded-full text-sm transition-all">
+          Schedule a Farm Visit
+        </button>
+        <button onclick="openContactModal()" class="bg-white/10 hover:bg-white/15 text-white font-medium px-7 py-3.5 rounded-full text-sm border border-white/15 transition-all">
+          Message the Farm Admin
+        </button>
+      </div>
+      <div class="mt-10 pt-8 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-6 text-xs text-[#86868B]">
+        <div>
+          <strong class="text-white block mb-1">Visiting Hours</strong>
+          Tue – Sun · 8:00 AM – 5:30 PM
+        </div>
+        <div>
+          <strong class="text-white block mb-1">Farm Gate Location</strong>
+          Ridgeview Valley Rd, Plot 42
+        </div>
+        <div>
+          <strong class="text-white block mb-1">Direct Herdsman Line</strong>
+          +254 700 123 456 · WhatsApp Ready
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MINIMALIST APPLE FOOTER
+  ========================================================== -->
+  <footer class="bg-[#F5F5F7] text-[#6E6E73] text-xs py-12 px-4 sm:px-6 lg:px-8 border-t border-black/10">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <span class="font-semibold text-[#1D1D1F]">Aurelia Ridge Farm</span> · Heritage Livestock &amp; Farm-Gate Harvest. All purchases completed in person at the farm.
+      </div>
+      <div class="flex items-center gap-6">
+        <button onclick="openBookingModal()" class="hover:text-[#1D1D1F] transition-colors">Book Visit</button>
+        <button onclick="openContactModal()" class="hover:text-[#1D1D1F] transition-colors">Contact</button>
+        <button onclick="openAdminGate()" class="hover:text-[#0071E3] font-medium transition-colors">Admin Control Centre</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       FLOATING MINI AI ASSISTANT ("FARM GENIUS")
+  ========================================================== -->
+  <div class="fixed bottom-5 right-5 z-50 flex flex-col items-end">
+    <!-- Chat Window -->
+    <div id="aiChatWindow" class="hidden mb-3 w-[92vw] sm:w-[390px] rounded-3xl bg-white/95 backdrop-blur-2xl shadow-2xl border border-black/10 overflow-hidden transition-all">
+      <!-- Chat Header -->
+      <div class="bg-[#1D1D1F] text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-[#0071E3] to-[#5AC8FA] flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+          </div>
+          <div>
+            <h4 class="text-sm font-semibold leading-none">Farm Genius AI</h4>
+            <span class="text-[11px] text-emerald-400 flex items-center gap-1 mt-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Live Inventory Connected
+            </span>
+          </div>
+        </div>
+        <button onclick="toggleAIChat()" class="p-1.5 rounded-full hover:bg-white/10 text-white/70 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Messages Feed -->
+      <div id="aiMessages" class="h-80 overflow-y-auto p-4 space-y-3 bg-[#F5F5F7]/70 text-sm">
+        <div class="bg-white rounded-2xl rounded-tl-sm p-3.5 shadow-sm border border-black/5 text-[#1D1D1F] leading-relaxed">
+          Welcome to <strong>Aurelia Ridge Farm</strong>. I have real-time access to all our Huskies, Goats, Poultry, Rabbits, Milk &amp; Eggs. Ask me about pricing, ages, weights, or care tips!
+        </div>
+      </div>
+
+      <!-- Quick Prompt Chips -->
+      <div class="px-3 py-2 bg-white border-t border-black/5 flex gap-1.5 overflow-x-auto no-scrollbar">
+        <button onclick="askQuickQuestion('Which husky is youngest?')" class="shrink-0 text-[11px] font-medium bg-[#F5F5F7] hover:bg-[#0071E3] hover:text-white text-[#1D1D1F] px-3 py-1.5 rounded-full transition-colors">
+          Youngest husky?
+        </button>
+        <button onclick="askQuickQuestion('How much is goat milk and duck eggs?')" class="shrink-0 text-[11px] font-medium bg-[#F5F5F7] hover:bg-[#0071E3] hover:text-white text-[#1D1D1F] px-3 py-1.5 rounded-full transition-colors">
+          Milk &amp; egg prices?
+        </button>
+        <button onclick="askQuickQuestion('What goats are available?')" class="shrink-0 text-[11px] font-medium bg-[#F5F5F7] hover:bg-[#0071E3] hover:text-white text-[#1D1D1F] px-3 py-1.5 rounded-full transition-colors">
+          Available goats?
+        </button>
+        <button onclick="askQuickQuestion('How do I buy from the farm?')" class="shrink-0 text-[11px] font-medium bg-[#F5F5F7] hover:bg-[#0071E3] hover:text-white text-[#1D1D1F] px-3 py-1.5 rounded-full transition-colors">
+          How buying works?
+        </button>
+      </div>
+
+      <!-- Input Bar -->
+      <form onsubmit="handleAISubmit(event)" class="p-3 bg-white border-t border-black/10 flex items-center gap-2">
+        <input
+          id="aiInput"
+          type="text"
+          placeholder="Ask about animals, prices, care..."
+          class="flex-1 text-sm bg-[#F5F5F7] rounded-full px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
+        />
+        <button type="submit" class="w-9 h-9 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white flex items-center justify-center shrink-0 transition-transform active:scale-90">
+          <i data-lucide="arrow-up" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </div>
+
+    <!-- Floating Trigger Pill -->
+    <button onclick="toggleAIChat()" class="group flex items-center gap-2.5 bg-[#1D1D1F] hover:bg-black text-white pl-4 pr-5 py-3.5 rounded-full shadow-2xl border border-white/15 transition-all hover:scale-105 active:scale-95">
+      <span class="w-7 h-7 rounded-full bg-gradient-to-tr from-[#0071E3] to-[#5AC8FA] flex items-center justify-center">
+        <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+      </span>
+      <span class="text-xs sm:text-sm font-medium">Ask Farm AI</span>
+    </button>
+  </div>
+
+  <!-- =========================================================
+       MODAL 1: DEEP-DIVE ANIMAL / PRODUCT SPEC & VIDEO DRAWER
+  ========================================================== -->
+  <div id="specModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white text-[#1D1D1F] w-full max-w-3xl rounded-3xl overflow-hidden shadow-2xl border border-black/10 max-h-[92vh] flex flex-col">
+      <!-- Top Bar -->
+      <div class="px-6 py-4 border-b border-black/10 flex items-center justify-between">
+        <span id="specCategoryBadge" class="text-xs font-semibold uppercase tracking-wider text-[#0071E3]">Category</span>
+        <button onclick="closeModal('specModal')" class="p-2 rounded-full bg-[#F5F5F7] hover:bg-black/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Modal Content -->
+      <div class="overflow-y-auto p-6 sm:p-8 space-y-6">
+        <!-- Media Toggle (Photo / Video) -->
+        <div class="relative rounded-2xl overflow-hidden bg-black aspect-video">
+          <div id="specMediaContainer" class="w-full h-full"></div>
+          <div id="specMediaToggleWrap" class="absolute bottom-3 right-3 flex gap-1.5 bg-black/70 backdrop-blur-md p-1 rounded-full border border-white/15">
+            <button onclick="switchSpecMedia('photo')" id="btnSpecPhoto" class="px-3 py-1 rounded-full text-xs font-medium bg-white text-black">Photo</button>
+            <button onclick="switchSpecMedia('video')" id="btnSpecVideo" class="px-3 py-1 rounded-full text-xs font-medium text-white hover:bg-white/10">Video</button>
+          </div>
+        </div>
+
+        <!-- Title & Price -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 id="specTitle" class="text-2xl sm:text-3xl font-semibold tracking-tight">Name</h3>
+            <p id="specBreed" class="text-sm text-[#6E6E73] mt-0.5">Breed / Lineage</p>
+          </div>
+          <div class="text-left sm:text-right">
+            <div id="specPrice" class="text-2xl font-semibold text-[#1D1D1F]">$0</div>
+            <span id="specStatus" class="inline-block text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 mt-1">Available</span>
+          </div>
+        </div>
+
+        <!-- Apple-Style Technical Specs Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-2xl bg-[#F5F5F7]">
+            <div class="text-[11px] uppercase tracking-wider text-[#86868B]">Age / Freshness</div>
+            <div id="specAge" class="text-sm font-semibold mt-1">—</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#F5F5F7]">
+            <div class="text-[11px] uppercase tracking-wider text-[#86868B]">Weight / Volume</div>
+            <div id="specWeight" class="text-sm font-semibold mt-1">—</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#F5F5F7]">
+            <div class="text-[11px] uppercase tracking-wider text-[#86868B]">Gender / Type</div>
+            <div id="specGender" class="text-sm font-semibold mt-1">—</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#F5F5F7]">
+            <div class="text-[11px] uppercase tracking-wider text-[#86868B]">Visitor Interest</div>
+            <div id="specInterests" class="text-sm font-semibold text-[#0071E3] mt-1">0 people</div>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <p id="specDescription" class="text-sm sm:text-base text-[#424245] leading-relaxed"></p>
+
+        <!-- Action Buttons -->
+        <div class="pt-4 border-t border-black/10 flex flex-col sm:flex-row gap-3">
+          <button id="specInterestBtn" class="flex-1 py-3.5 px-6 rounded-full bg-[#F5F5F7] hover:bg-black/10 text-[#1D1D1F] font-medium text-sm flex items-center justify-center gap-2 transition-all">
+            <i data-lucide="heart" class="w-4 h-4 text-rose-500"></i>
+            <span>Show Interest</span>
+          </button>
+          <button id="specBookBtn" class="flex-1 py-3.5 px-6 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white font-medium text-sm flex items-center justify-center gap-2 transition-all">
+            <i data-lucide="calendar" class="w-4 h-4"></i>
+            <span>Book Visit to Inspect &amp; Buy</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: BOOK FARM VISIT / APPOINTMENT MODAL
+  ========================================================== -->
+  <div id="bookingModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white text-[#1D1D1F] w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl border border-black/10">
+      <div class="px-6 py-5 border-b border-black/10 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-semibold">Book a Farm Visit</h3>
+          <p class="text-xs text-[#6E6E73]">All purchases take place in person at Aurelia Ridge</p>
+        </div>
+        <button onclick="closeModal('bookingModal')" class="p-2 rounded-full bg-[#F5F5F7] hover:bg-black/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form onsubmit="submitBooking(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-[#6E6E73] mb-1">Full Name *</label>
+          <input id="bookName" required type="text" placeholder="e.g., Amara Okafor" class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-[#6E6E73] mb-1">Phone / WhatsApp *</label>
+            <input id="bookPhone" required type="tel" placeholder="+254 712 345 678" class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#6E6E73] mb-1">Preferred Date *</label>
+            <input id="bookDate" required type="date" class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-[#6E6E73] mb-1">Time Slot</label>
+            <select id="bookTime" class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+              <option>09:00 AM (Morning Tour)</option>
+              <option>11:30 AM (Midday Inspection)</option>
+              <option>02:30 PM (Afternoon Visit)</option>
+              <option>04:30 PM (Evening Milking)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#6E6E73] mb-1">Animal / Product of Interest</label>
+            <select id="bookItemSelect" class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]"></select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-[#6E6E73] mb-1">Notes or Questions for the Herdsman</label>
+          <textarea id="bookNotes" rows="2" placeholder="Let us know how many visitors or specific traits you're looking for..." class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white font-medium text-sm shadow-md transition-all">
+          Confirm Farm Appointment
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: SHOW INTEREST QUICK MODAL
+  ========================================================== -->
+  <div id="interestModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white text-[#1D1D1F] w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border border-black/10">
+      <div class="px-6 py-5 border-b border-black/10 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-semibold">Register Buying Interest</h3>
+          <p id="interestItemLabel" class="text-xs text-[#0071E3] font-medium mt-0.5">Selected Item</p>
+        </div>
+        <button onclick="closeModal('interestModal')" class="p-2 rounded-full bg-[#F5F5F7] hover:bg-black/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form onsubmit="submitInterest(event)" class="p-6 space-y-4">
+        <p class="text-xs text-[#6E6E73] leading-relaxed">
+          Expressing interest notifies our farm team to hold updates for you and prioritizes your in-person viewing.
+        </p>
+        <div>
+          <label class="block text-xs font-medium text-[#6E6E73] mb-1">Your Name *</label>
+          <input id="intName" required type="text" placeholder="Your full name" class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[#6E6E73] mb-1">Phone / WhatsApp or Email *</label>
+          <input id="intContact" required type="text" placeholder="+254 700 000 000" class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-full bg-[#1D1D1F] hover:bg-black text-white font-medium text-sm transition-all">
+          Send Interest Alert to Admin
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 4: DIRECT ADMIN CONTACT MODAL
+  ========================================================== -->
+  <div id="contactModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white text-[#1D1D1F] w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border border-black/10">
+      <div class="px-6 py-5 border-b border-black/10 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-semibold">Contact Farm Admin</h3>
+          <p class="text-xs text-[#6E6E73]">Direct line to Aurelia Ridge management</p>
+        </div>
+        <button onclick="closeModal('contactModal')" class="p-2 rounded-full bg-[#F5F5F7] hover:bg-black/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form onsubmit="submitContactMessage(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-[#6E6E73] mb-1">Your Name *</label>
+          <input id="msgName" required type="text" placeholder="Jane Doe" class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[#6E6E73] mb-1">Phone / Email *</label>
+          <input id="msgContact" required type="text" placeholder="jane@example.com / +254..." class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[#6E6E73] mb-1">Message *</label>
+          <textarea id="msgBody" required rows="3" placeholder="Ask about herd vaccinations, bulk milk orders, or directions..." class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]"></textarea>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white font-medium text-sm transition-all">
+          Send Message
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 5: ADMIN PIN GATE
+  ========================================================== -->
+  <div id="adminPinModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xl flex items-center justify-center p-4">
+    <div class="bg-[#161617] text-white w-full max-w-sm rounded-3xl p-7 border border-white/15 shadow-2xl text-center">
+      <div class="w-12 h-12 rounded-2xl bg-[#0071E3]/20 text-[#2997FF] flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="shield-check" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-xl font-semibold">Admin Control Centre</h3>
+      <p class="text-xs text-[#86868B] mt-1">Enter Admin PIN to manage livestock, media, prices &amp; visitor bookings.</p>
+      <p class="text-[11px] text-emerald-400 mt-2 bg-emerald-500/10 py-1 px-3 rounded-full inline-block">Demo PIN: 1234</p>
+
+      <form onsubmit="verifyAdminPin(event)" class="mt-5 space-y-3">
+        <input
+          id="adminPinInput"
+          type="password"
+          maxlength="6"
+          value="1234"
+          placeholder="••••"
+          class="w-full text-center tracking-[0.5em] text-lg font-semibold py-3 rounded-2xl bg-black border border-white/15 text-white focus:outline-none focus:border-[#0071E3]"
+        />
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('adminPinModal')" class="flex-1 py-2.5 rounded-full bg-white/10 text-xs font-medium hover:bg-white/15">
+            Cancel
+          </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-full bg-[#0071E3] text-xs font-medium hover:bg-[#0077ED]">
+            Unlock Dashboard
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 6: FULL ADMIN CONTROL CENTRE DASHBOARD
+  ========================================================== -->
+  <div id="adminDashboardModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-xl flex items-center justify-center p-2 sm:p-6">
+    <div class="bg-[#F5F5F7] text-[#1D1D1F] w-full max-w-6xl h-[92vh] rounded-3xl overflow-hidden shadow-2xl flex flex-col border border-white/20">
+      <!-- Dashboard Top Header -->
+      <div class="bg-[#1D1D1F] text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#0071E3] flex items-center justify-center">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-semibold leading-none">Farm Control Centre</h3>
+            <p class="text-[11px] text-[#86868B] mt-1">Manage Livestock, Videos, Photos, Pricing &amp; Visitor Leads</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="resetDemoData()" class="text-xs px-3.5 py-2 rounded-full bg-white/10 hover:bg-rose-500/80 text-white transition-colors">
+            Reset Demo Data
+          </button>
+          <button onclick="closeModal('adminDashboardModal')" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin Navigation Tabs -->
+      <div class="bg-white border-b border-black/10 px-6 py-3 flex gap-2 overflow-x-auto no-scrollbar">
+        <button onclick="switchAdminTab('inventory')" id="adminTab-inventory" class="admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-[#1D1D1F] text-white">
+          Add &amp; Manage Showcase (<span id="countInventoryTab">0</span>)
+        </button>
+        <button onclick="switchAdminTab('bookings')" id="adminTab-bookings" class="admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-[#F5F5F7] text-[#1D1D1F]">
+          Farm Visit Bookings (<span id="countBookingsTab">0</span>)
+        </button>
+        <button onclick="switchAdminTab('interests')" id="adminTab-interests" class="admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-[#F5F5F7] text-[#1D1D1F]">
+          Interest Alerts (<span id="countInterestsTab">0</span>)
+        </button>
+        <button onclick="switchAdminTab('messages')" id="adminTab-messages" class="admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-[#F5F5F7] text-[#1D1D1F]">
+          Direct Messages (<span id="countMessagesTab">0</span>)
+        </button>
+      </div>
+
+      <!-- Admin Body Container -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-6">
+        <!-- TAB 1: INVENTORY & ADD ANIMAL/PRODUCT -->
+        <div id="adminPane-inventory" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left Form: Add / Edit Showcase Item -->
+          <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-black/5 shadow-sm h-fit">
+            <div class="flex items-center justify-between mb-4">
+              <h4 id="adminFormTitle" class="text-base font-semibold">Add New Animal or Product</h4>
+              <button type="button" id="cancelEditBtn" onclick="resetAdminForm()" class="hidden text-xs text-[#0071E3] hover:underline">
+                Cancel Edit
+              </button>
+            </div>
+
+            <form onsubmit="saveShowcaseItem(event)" class="space-y-3.5 text-xs">
+              <input type="hidden" id="editItemId" />
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-medium text-[#6E6E73] mb-1">Category *</label>
+                  <select id="itemCategory" required class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7] font-medium focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+                    <option value="huskies">Siberian Huskies</option>
+                    <option value="goats">Goats</option>
+                    <option value="chickens">Poultry — Chickens</option>
+                    <option value="turkeys">Poultry — Turkeys</option>
+                    <option value="ducks">Poultry — Ducks</option>
+                    <option value="rabbits">Rabbits</option>
+                    <option value="products">Farm Products (Milk &amp; Eggs)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-medium text-[#6E6E73] mb-1">Availability Status *</label>
+                  <select id="itemStatus" class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7] font-medium focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+                    <option value="Available">Available at Farm</option>
+                    <option value="Reserved">Reserved</option>
+                    <option value="Fresh Daily">Fresh Daily (Farm Gate)</option>
+                    <option value="Sold">Sold</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-medium text-[#6E6E73] mb-1">Name / Title *</label>
+                  <input id="itemName" required type="text" placeholder="e.g., Koda or Raw Goat Milk" class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
+                </div>
+                <div>
+                  <label class="block font-medium text-[#6E6E73] mb-1">Breed / Variety *</label>
+                  <input id="itemBreed" required type="text" placeholder="e.g., Woolly Siberian / Boer" class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div>
+                  <label class="block font-medium text-[#6E6E73] mb-1">Price *</label>
+                  <input id="itemPrice" required type="text" placeholder="$450 / KES 15k" class="w-full px-3 py-2 rounded-xl bg-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
+                </div>
+                <div>
+                  <label class="block font-medium text-[#6E6E73] mb-1">Weight / Vol *</label>
+                  <input id="itemWeight" required type="text" placeholder="24 kg / 1 Litre" class="w-full px-3 py-2 rounded-xl bg-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
+                </div>
+                <div>
+                  <label class="block font-medium text-[#6E6E73] mb-1">Age / Harvest *</label>
+                  <input id="itemAge" required type="text" placeholder="4 Months / Daily" class="w-full px-3 py-2 rounded-xl bg-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
+                </div>
+                <div>
+                  <label class="block font-medium text-[#6E6E73] mb-1">Gender / Unit *</label>
+                  <input id="itemGender" required type="text" placeholder="Male / Tray of 30" class="w-full px-3 py-2 rounded-xl bg-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
+                </div>
+              </div>
+
+              <!-- Photo URL + Local Image Upload -->
+              <div>
+                <label class="block font-medium text-[#6E6E73] mb-1">Photo URL or Upload Image *</label>
+                <div class="flex gap-2">
+                  <input id="itemImage" required type="text" placeholder="https://... or upload file ->" class="flex-1 px-3 py-2 rounded-xl bg-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
+                  <label class="cursor-pointer px-3 py-2 rounded-xl bg-black text-white font-medium hover:bg-black/80 shrink-0 flex items-center gap-1">
+                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                    <span>Upload</span>
+                    <input type="file" accept="image/*" onchange="handleLocalImageUpload(event)" class="hidden" />
+                  </label>
+                </div>
+              </div>
+
+              <!-- Optional Video URL or Local Video Upload -->
+              <div>
+                <label class="block font-medium text-[#6E6E73] mb-1">Video URL (MP4) or Upload Clip (Optional)</label>
+                <div class="flex gap-2">
+                  <input id="itemVideo" type="text" placeholder="Optional MP4 video URL..." class="flex-1 px-3 py-2 rounded-xl bg-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
+                  <label class="cursor-pointer px-3 py-2 rounded-xl bg-[#F5F5F7] border border-black/15 text-[#1D1D1F] font-medium hover:bg-black/5 shrink-0 flex items-center gap-1">
+                    <i data-lucide="video" class="w-3.5 h-3.5"></i>
+                    <span>Video</span>
+                    <input type="file" accept="video/*" onchange="handleLocalVideoUpload(event)" class="hidden" />
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label class="block font-medium text-[#6E6E73] mb-1">Showcase Description &amp; Traits *</label>
+                <textarea id="itemDesc" required rows="2" placeholder="Describe temperament, bloodline, vaccinations, or product freshness..." class="w-full px-3 py-2 rounded-xl bg-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"></textarea>
+              </div>
+
+              <button type="submit" id="adminSubmitBtn" class="w-full py-3 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white font-semibold text-xs shadow-sm transition-all">
+                Publish to Live Showcase
+              </button>
+            </form>
+          </div>
+
+          <!-- Right Column: Live Inventory Table -->
+          <div class="lg:col-span-7 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-base font-semibold">Live Showcase Catalogue</h4>
+              <span class="text-xs text-[#6E6E73]">Changes sync immediately with site &amp; Farm AI</span>
+            </div>
+            <div id="adminInventoryList" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: FARM VISIT BOOKINGS -->
+        <div id="adminPane-bookings" class="hidden space-y-3">
+          <h4 class="text-base font-semibold">Scheduled Farm Visits</h4>
+          <div id="adminBookingsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- TAB 3: VISITOR INTEREST ALERTS -->
+        <div id="adminPane-interests" class="hidden space-y-3">
+          <h4 class="text-base font-semibold">Visitor Buying Interest Alerts</h4>
+          <div id="adminInterestsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- TAB 4: DIRECT MESSAGES -->
+        <div id="adminPane-messages" class="hidden space-y-3">
+          <h4 class="text-base font-semibold">Direct Inquiries from Visitors</h4>
+          <div id="adminMessagesList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       APPLE-STYLE TOAST NOTIFICATION BANNER
+  ========================================================== -->
+  <div id="toastBanner" class="fixed top-18 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300">
+    <div class="bg-[#1D1D1F]/95 text-white backdrop-blur-xl px-5 py-3 rounded-full shadow-2xl border border-white/15 flex items-center gap-2.5 text-xs sm:text-sm font-medium">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+      <span id="toastText">Action completed</span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       APPLICATION LOGIC, STATE & SMART FARM AI ENGINE
+  ========================================================== -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. DEFAULT SHOWCASE DATASET (Rich, Realistic Farm Data)
+    // ---------------------------------------------------------
+    const DEFAULT_ITEMS = [
+      // HUSKIES
+      {
+        id: 'husky-1',
+        category: 'huskies',
+        name: 'Koda of Aurelia',
+        breed: 'Purebred Siberian Husky (Bi-Eyed)',
+        price: '$950',
+        weight: '22.5 kg',
+        age: '11 Months',
+        gender: 'Male',
+        status: 'Available',
+        interests: 9,
+        image: 'https://images.unsplash.com/photo-1605568427561-40dd23c2acea?auto=format&fit=crop&w=1200&q=85',
+        video: 'https://assets.mixkit.co/videos/preview/mixkit-siberian-husky-dog-resting-on-grass-40412-large.mp4',
+        description: 'Athletic silver-and-white male with striking blue/amber bi-eyes. Champion working lineage, fully vaccinated, microchipped, and socialized around children and farm livestock.'
+      },
+      {
+        id: 'husky-2',
+        category: 'huskies',
+        name: 'Freya Snowdrift',
+        breed: 'Woolly Coat Siberian Husky',
+        price: '$1,100',
+        weight: '18.2 kg',
+        age: '5 Months',
+        gender: 'Female',
+        status: 'Available',
+        interests: 14,
+        image: 'https://images.unsplash.com/photo-1547407139-3c921a66005c?auto=format&fit=crop&w=1200&q=85',
+        video: '',
+        description: 'Our youngest female pup with crystal ice-blue eyes and a plush double coat. Exceptionally affectionate, leash-trained, and ready for an active family home.'
+      },
+      {
+        id: 'husky-3',
+        category: 'huskies',
+        name: 'Ghost & Timber Pair',
+        breed: 'Siberian Husky Breeding Pair',
+        price: '$1,850',
+        weight: '24 kg / 20 kg',
+        age: '1.5 Years',
+        gender: 'Male & Female',
+        status: 'Available',
+        interests: 6,
+        image: 'https://images.unsplash.com/photo-1590419690008-905895e8fe0d?auto=format&fit=crop&w=1200&q=85',
+        video: '',
+        description: 'Unrelated pedigree pair with complete health clearances and gentle, eager-to-please temperaments. Can be inspected together in our fenced agility paddock.'
+      },
+
+      // GOATS
+      {
+        id: 'goat-1',
+        category: 'goats',
+        name: 'Aurelia Alpine Queen',
+        breed: 'French Alpine Dairy Doe',
+        price: '$320',
+        weight: '58 kg',
+        age: '18 Months',
+        gender: 'Female (In Milk)',
+        status: 'Available',
+        interests: 7,
+        image: 'https://images.unsplash.com/photo-1524024973431-2ad916746881?auto=format&fit=crop&w=1200&q=85',
+        video: '',
+        description: 'High-yielding dairy doe currently producing 3.4 litres of sweet, rich milk daily. Calm on the milking stand with clean udder attachment and full deworming records.'
+      },
+      {
+        id: 'goat-2',
+        category: 'goats',
+        name: 'Titan Boer Buck',
+        breed: 'Fullblood South African Boer',
+        price: '$480',
+        weight: '84 kg',
+        age: '2 Years',
+        gender: 'Male (Breeder)',
+        status: 'Available',
+        interests: 5,
+        image: 'https://images.unsplash.com/photo-1560813962-ff3d8fcf59ba?auto=format&fit=crop&w=1200&q=85',
+        video: '',
+        description: 'Heavy-muscled traditional red-headed Boer sire with rapid weight-gain genetics, strong hooves, and proven fertility across two breeding seasons.'
+      },
+      {
+        id: 'goat-3',
+        category: 'goats',
+        name: 'Saanen Twin Kids',
+        breed: 'Pure White Saanen Dairy Kids',
+        price: '$260',
+        weight: '19 kg each',
+        age: '4 Months',
+        gender: 'Female Pair',
+        status: 'Available',
+        interests: 11,
+        image: 'https://images.unsplash.com/photo-1516467508483-a7212febe31a?auto=format&fit=crop&w=1200&q=85',
+        video: '',
+        description: 'Weaned twin dairy doelings from our highest-producing Saanen dam. Bottle-friendly, healthy, and ready to grow into elite homestead milkers.'
+      },
+
+      // POULTRY (CHICKENS, TURKEYS, DUCKS)
+      {
+        id: 'chicken-1',
+        category: 'chickens',
+        name: 'Black Copper Marans Trio',
+        breed: 'Heritage French Marans',
+        price: '$110',
+        weight: '3.2 kg avg',
+        age: '6 Months',
+        gender: '1 Rooster, 2 Hens',
+        status: 'Available',
+        interests: 8,
+        image: 'https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=1200&q=85',
+        video: '',
+        description: 'Famous for laying deep chocolate-brown eggs. Free-ranged on clover pastures and fed organic non-GMO grain.'
+      },
+      {
+        id: 'turkey-1',
+        category: 'turkeys',
+        name: 'Bourbon Red Heritage Tom',
+        breed: 'Heritage Bourbon Red Turkey',
+        price: '$145',
+        weight: '13.5 kg',
+        age: '9 Months',
+        gender: 'Male (Tom)',
+        status: 'Available',
+        interests: 4,
+        image: 'https://images.unsplash.com/photo-1574672280600-4accfa5b6f98?auto=format&fit=crop&w=1200&q=85',
+        video: '',
+        description: 'Striking mahogany plumage with white flight feathers. Hardy, active forager ideal for heritage breeding or pasture flocks.'
+      },
+      {
+        id: 'duck-1',
+        category: 'ducks',
+        name: 'Jumbo Pekin & Runner Flock',
+        breed: 'White Pekin / Indian Runner',
+        price: '$45 / bird',
+        weight: '3.8 kg',
+        age: '5 Months',
+        gender: 'Drakes & Hens',
+        status: 'Available',
+        interests: 6,
+        image: 'https://images.unsplash.com/photo-1555852095-64e7428df0fa?auto=format&fit=crop&w=1200&q=85',
+        video: '',
+        description: 'Prolific egg-laying ducks raised beside our spring-fed pond. Calm temperament and vigorous pasture pest-control foragers.'
+      },
+
+      // RABBITS
+      {
+        id: 'rabbit-1',
+        category: 'rabbits',
+        name: 'Aurelia Flemish Giant',
+        breed: 'Steel Grey Flemish Giant',
+        price: '$95',
+        weight: '6.8 kg',
+        age: '7 Months',
+        gender: 'Male (Buck)',
+        status: 'Available',
+        interests: 8,
+        image: 'https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?auto=format&fit=crop&w=1200&q=85',
+        video: '',
+        description: 'Docile "gentle giant" breed known for its calm, dog-like personality and impressive frame. Handled daily since birth.'
+      },
+      {
+        id: 'rabbit-2',
+        category: 'rabbits',
+        name: 'New Zealand White Trio',
+        breed: 'Commercial & Homestead Line',
+        price: '$120',
+        weight: '4.5 kg each',
+        age: '5 Months',
+        gender: '1 Buck, 2 Does',
+        status: 'Available',
+        interests: 5,
+        image: 'https://images.unsplash.com/photo-1535241749838-299277b6305f?auto=format&fit=crop&w=1200&q=85',
+        video: '',
+        description: 'Fast-growing, healthy breeding trio housed in clean elevated timber hutches on timothy hay and pellets.'
+      },
+
+      // FARM PRODUCTS (MILK & EGGS)
+      {
+        id: 'prod-milk',
+        category: 'products',
+        name: 'Raw Whole Goat Milk',
+        breed: 'Chilled Glass Bottle · 6:30 AM Milking',
+        price: '$4.50 / Litre',
+        weight: '1 Litre Glass Jug',
+        age: 'Milked Daily',
+        gender: 'Farm Gate Pickup',
+        status: 'Fresh Daily',
+        interests: 19,
+        image: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=1200&q=85',
+        video: '',
+        description: 'Creamy, easily digestible raw goat milk chilled immediately to 3°C after morning milking from our Alpine & Saanen herd.'
+      },
+      {
+        id: 'prod-chicken-eggs',
+        category: 'products',
+        name: 'Pasture Chicken Eggs',
+        breed: 'Deep Amber-Yolk Heritage Eggs',
+        price: '$6.00 / Tray',
+        weight: 'Tray of 30 Eggs',
+        age: 'Collected Daily',
+        gender: 'Farm Gate Pickup',
+        status: 'Fresh Daily',
+        interests: 22,
+        image: 'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=1200&q=85',
+        video: '',
+        description: 'Unwashed, nutrient-dense eggs from hens roaming rotational grass paddocks. Thick whites and vibrant orange yolks.'
+      },
+      {
+        id: 'prod-duck-eggs',
+        category: 'products',
+        name: 'Artisan Duck Eggs',
+        breed: 'Rich Baker’s Duck Eggs',
+        price: '$8.50 / Dozen',
+        weight: '12 Extra-Large Eggs',
+        age: 'Collected Daily',
+        gender: 'Farm Gate Pickup',
+        status: 'Fresh Daily',
+        interests: 12,
+        image: 'https://images.unsplash.com/photo-1518569656558-1f25e69d93d7?auto=format&fit=crop&w=1200&q=85',
+        video: '',
+        description: 'Prized by pastry chefs for higher protein and omega-3 content, creating extraordinarily fluffy cakes and rich custards.'
+      },
+      {
+        id: 'prod-turkey-eggs',
+        category: 'products',
+        name: 'Speckled Turkey Eggs',
+        breed: 'Limited Seasonal Harvest',
+        price: '$12.00 / Half-Dozen',
+        weight: '6 Jumbo Eggs',
+        age: 'Morning Harvest',
+        gender: 'Farm Gate Pickup',
+        status: 'Fresh Daily',
+        interests: 9,
+        image: 'https://images.unsplash.com/photo-1569288052389-dac9b01c9c05?auto=format&fit=crop&w=1200&q=85',
+        video: '',
+        description: 'Rare, cream-shelled speckled eggs from our free-range Bourbon Red turkeys. Rich flavor and nearly twice the size of a chicken egg.'
+      }
+    ];
+
+    // ---------------------------------------------------------
+    // 2. APPLICATION STATE (LOCALSTORAGE PERSISTED)
+    // ---------------------------------------------------------
+    const STORAGE_KEYS = {
+      ITEMS: 'aurelia_farm_items_v1',
+      BOOKINGS: 'aurelia_farm_bookings_v1',
+      INTERESTS: 'aurelia_farm_interests_v1',
+      MESSAGES: 'aurelia_farm_messages_v1'
+    };
+
+    let state = {
+      items: [],
+      bookings: [],
+      interests: [],
+      messages: [],
+      poultryFilter: 'all',
+      activeSpecItem: null,
+      activeInterestItem: null
+    };
+
+    function loadState() {
+      try {
+        const savedItems = localStorage.getItem(STORAGE_KEYS.ITEMS);
+        state.items = savedItems ? JSON.parse(savedItems) : JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+
+        state.bookings = JSON.parse(localStorage.getItem(STORAGE_KEYS.BOOKINGS) || '[]');
+        state.interests = JSON.parse(localStorage.getItem(STORAGE_KEYS.INTERESTS) || '[]');
+        state.messages = JSON.parse(localStorage.getItem(STORAGE_KEYS.MESSAGES) || '[]');
+
+        // Seed 1 sample booking & message if empty so Admin dashboard looks alive immediately
+        if (state.bookings.length === 0) {
+          state.bookings.push({
+            id: 'bk-demo-1',
+            name: 'Daniel Kamau',
+            phone: '+254 711 890 234',
+            date: new Date(Date.now() + 86400000 * 2).toISOString().split('T')[0],
+            time: '09:00 AM (Morning Tour)',
+            item: 'Freya Snowdrift (Siberian Husky)',
+            notes: 'Coming with my family to meet Freya in person.',
+            status: 'Confirmed',
+            createdAt: 'Today, 08:15 AM'
+          });
+        }
+        if (state.messages.length === 0) {
+          state.messages.push({
+            id: 'msg-demo-1',
+            name: 'Sarah Jenkins',
+            contact: 'sarah.j@example.com',
+            body: 'Hello! Can we reserve 4 litres of fresh goat milk and 2 trays of chicken eggs for Saturday morning pickup?',
+            createdAt: 'Yesterday, 4:40 PM'
+          });
+        }
+        saveState();
+      } catch (err) {
+        console.error('Storage error:', err);
+        state.items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.ITEMS, JSON.stringify(state.items));
+        localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(state.bookings));
+        localStorage.setItem(STORAGE_KEYS.INTERESTS, JSON.stringify(state.interests));
+        localStorage.setItem(STORAGE_KEYS.MESSAGES, JSON.stringify(state.messages));
+      } catch (e) {
+        showToast('Storage limit reached (try smaller image URLs).');
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 3. RENDER SHOWCASE CARDS ACROSS ALL SECTIONS
+    // ---------------------------------------------------------
+    function renderAllSections() {
+      renderCategoryGrid('huskies', 'grid-huskies', true);
+      renderCategoryGrid('goats', 'grid-goats', false);
+      renderPoultryGrid();
+      renderCategoryGrid('rabbits', 'grid-rabbits', true);
+      renderProductsGrid();
+      updateHeroStats();
+      populateBookingDropdown();
+      renderAdminLists();
+      lucide.createIcons();
+    }
+
+    function createCardHTML(item, isDark) {
+      const cardBg = isDark
+        ? 'bg-[#161617] border-white/10 text-white'
+        : 'bg-white border-black/5 text-[#1D1D1F] shadow-sm hover:shadow-xl';
+      const subText = isDark ? 'text-[#86868B]' : 'text-[#6E6E73]';
+      const pillBg = isDark ? 'bg-white/10 text-white/90' : 'bg-[#F5F5F7] text-[#1D1D1F]';
+      const interestBtnBg = isDark
+        ? 'bg-white/10 hover:bg-white/20 text-white'
+        : 'bg-[#F5F5F7] hover:bg-black/10 text-[#1D1D1F]';
+
+      const statusColor =
+        item.status === 'Sold'
+          ? 'bg-rose-500/20 text-rose-400'
+          : item.status === 'Reserved'
+          ? 'bg-amber-500/20 text-amber-400'
+          : 'bg-emerald-500/15 text-emerald-500';
+
+      return `
+        <article class="apple-card rounded-3xl border overflow-hidden flex flex-col justify-between ${cardBg}">
+          <div>
+            <!-- Media Preview -->
+            <div onclick="openSpecModal('${item.id}')" class="relative aspect-[4/3] overflow-hidden cursor-pointer group bg-black/20">
+              <img
+                src="${item.image}"
+                onerror="this.src='https://placehold.co/800x600/1d1d1f/ffffff?text=${encodeURIComponent(item.name)}'"
+                alt="${item.name}"
+                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+              />
+              <!-- Top Badges -->
+              <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full text-[11px] font-semibold backdrop-blur-md ${statusColor}">
+                  ${item.status}
+                </span>
+                ${
+                  item.video
+                    ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-black/70 text-white backdrop-blur-md flex items-center gap-1">
+                        <i data-lucide="play" class="w-3 h-3 fill-current"></i> Video
+                      </span>`
+                    : ''
+                }
+              </div>
+              <!-- Subtle Hover Inspect Hint -->
+              <div class="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <span class="px-4 py-2 rounded-full bg-white/90 text-black text-xs font-semibold shadow-lg">
+                  Inspect Specs &amp; Media
+                </span>
+              </div>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-6">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h3 class="text-xl font-semibold tracking-tight leading-snug">${item.name}</h3>
+                  <p class="text-xs ${subText} mt-0.5">${item.breed}</p>
+                </div>
+                <span class="text-lg font-semibold text-[#0071E3] shrink-0">${item.price}</span>
+              </div>
+
+              <!-- Metadata Pills (Weight, Age, Gender) -->
+              <div class="mt-4 flex flex-wrap gap-1.5 text-[11px] font-medium">
+                <span class="px-2.5 py-1 rounded-full ${pillBg}">${item.age}</span>
+                <span class="px-2.5 py-1 rounded-full ${pillBg}">${item.weight}</span>
+                <span class="px-2.5 py-1 rounded-full ${pillBg}">${item.gender}</span>
+              </div>
+
+              <p class="mt-3.5 text-xs sm:text-sm ${subText} line-clamp-2 leading-relaxed">
+                ${item.description}
+              </p>
+            </div>
+          </div>
+
+          <!-- Interactive Footer Actions -->
+          <div class="px-6 pb-6 pt-2 flex items-center gap-2">
+            <button
+              onclick="openInterestModal('${item.id}')"
+              class="flex-1 py-2.5 px-3 rounded-full text-xs font-medium flex items-center justify-center gap-1.5 transition-all ${interestBtnBg}"
+            >
+              <i data-lucide="heart" class="w-3.5 h-3.5 text-rose-500"></i>
+              <span>Interest (${item.interests || 0})</span>
+            </button>
+            <button
+              onclick="openBookingModal('${item.id}')"
+              class="flex-1 py-2.5 px-3 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-medium transition-all"
+            >
+              Book Visit
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderCategoryGrid(category, containerId, isDark) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const filtered = state.items.filter((i) => i.category === category);
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center py-12 text-sm opacity-60">No animals listed in this category yet. Use the Admin Control Centre to add items.</div>`;
+        return;
+      }
+      container.innerHTML = filtered.map((item) => createCardHTML(item, isDark)).join('');
+    }
+
+    function renderPoultryGrid() {
+      const container = document.getElementById('grid-poultry');
+      const poultryCategories = ['chickens', 'turkeys', 'ducks'];
+      let filtered = state.items.filter((i) => poultryCategories.includes(i.category));
+      if (state.poultryFilter !== 'all') {
+        filtered = filtered.filter((i) => i.category === state.poultryFilter);
+      }
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-[#6E6E73]">No poultry matching this filter.</div>`;
+        return;
+      }
+      container.innerHTML = filtered.map((item) => createCardHTML(item, false)).join('');
+    }
+
+    function filterPoultry(filter) {
+      state.poultryFilter = filter;
+      document.querySelectorAll('.poultry-tab').forEach((btn) => {
+        btn.classList.remove('bg-white', 'text-[#1D1D1F]', 'shadow-sm');
+        btn.classList.add('text-[#6E6E73]');
+      });
+      const activeBtn = document.getElementById(`tab-poultry-${filter}`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-white', 'text-[#1D1D1F]', 'shadow-sm');
+        activeBtn.classList.remove('text-[#6E6E73]');
+      }
+      renderPoultryGrid();
+      lucide.createIcons();
+    }
+
+    function renderProductsGrid() {
+      const container = document.getElementById('grid-products');
+      const products = state.items.filter((i) => i.category === 'products');
+      container.innerHTML = products.map((item) => createCardHTML(item, false)).join('');
+    }
+
+    function updateHeroStats() {
+      const animals = state.items.filter((i) => i.category !== 'products');
+      const totalInterests = state.items.reduce((acc, item) => acc + (Number(item.interests) || 0), 0);
+      document.getElementById('statTotalAnimals').textContent = animals.length;
+      document.getElementById('statInterestCount').textContent = totalInterests;
+
+      const badge = document.getElementById('adminBadgeCount');
+      if (state.bookings.length > 0 || state.interests.length > 0) {
+        badge.classList.remove('hidden');
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 4. DEEP-DIVE SPEC & VIDEO MODAL
+    // ---------------------------------------------------------
+    function openSpecModal(itemId) {
+      const item = state.items.find((i) => i.id === itemId);
+      if (!item) return;
+      state.activeSpecItem = item;
+
+      document.getElementById('specCategoryBadge').textContent = item.category.toUpperCase();
+      document.getElementById('specTitle').textContent = item.name;
+      document.getElementById('specBreed').textContent = item.breed;
+      document.getElementById('specPrice').textContent = item.price;
+      document.getElementById('specStatus').textContent = item.status;
+      document.getElementById('specAge').textContent = item.age;
+      document.getElementById('specWeight').textContent = item.weight;
+      document.getElementById('specGender').textContent = item.gender;
+      document.getElementById('specInterests').textContent = `${item.interests || 0} visitors`;
+      document.getElementById('specDescription').textContent = item.description;
+
+      // Video toggle visibility
+      const toggleWrap = document.getElementById('specMediaToggleWrap');
+      if (item.video && item.video.trim() !== '') {
+        toggleWrap.classList.remove('hidden');
+      } else {
+        toggleWrap.classList.add('hidden');
+      }
+      switchSpecMedia('photo');
+
+      document.getElementById('specInterestBtn').onclick = () => {
+        closeModal('specModal');
+        openInterestModal(item.id);
+      };
+      document.getElementById('specBookBtn').onclick = () => {
+        closeModal('specModal');
+        openBookingModal(item.id);
+      };
+
+      document.getElementById('specModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function switchSpecMedia(mode) {
+      const item = state.activeSpecItem;
+      if (!item) return;
+      const container = document.getElementById('specMediaContainer');
+      const btnPhoto = document.getElementById('btnSpecPhoto');
+      const btnVideo = document.getElementById('btnSpecVideo');
+
+      if (mode === 'video' && item.video) {
+        container.innerHTML = `
+          <video src="${item.video}" controls autoplay loop class="w-full h-full object-cover"></video>
+        `;
+        btnVideo.classList.add('bg-white', 'text-black');
+        btnVideo.classList.remove('text-white');
+        btnPhoto.classList.remove('bg-white', 'text-black');
+        btnPhoto.classList.add('text-white');
+      } else {
+        container.innerHTML = `
+          <img
+            src="${item.image}"
+            onerror="this.src='https://placehold.co/900x500/1d1d1f/ffffff?text=${encodeURIComponent(item.name)}'"
+            class="w-full h-full object-cover"
+          />
+        `;
+        btnPhoto.classList.add('bg-white', 'text-black');
+        btnPhoto.classList.remove('text-white');
+        btnVideo.classList.remove('bg-white', 'text-black');
+        btnVideo.classList.add('text-white');
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 5. BOOKING, SHOW INTEREST & DIRECT CONTACT WORKFLOWS
+    // ---------------------------------------------------------
+    function populateBookingDropdown(selectedId = '') {
+      const select = document.getElementById('bookItemSelect');
+      if (!select) return;
+      select.innerHTML =
+        `<option value="General Farm Tour & Livestock Viewing">General Farm Tour &amp; Viewing</option>` +
+        state.items
+          .map(
+            (i) =>
+              `<option value="${i.name} (${i.category})" ${i.id === selectedId ? 'selected' : ''}>${i.name} — ${i.price}</option>`
+          )
+          .join('');
+    }
+
+    function openBookingModal(itemId = '') {
+      populateBookingDropdown(itemId);
+      const dateInput = document.getElementById('bookDate');
+      if (!dateInput.value) {
+        dateInput.value = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      }
+      document.getElementById('bookingModal').classList.remove('hidden');
+    }
+
+    function submitBooking(e) {
+      e.preventDefault();
+      const booking = {
+        id: 'bk-' + Date.now(),
+        name: document.getElementById('bookName').value.trim(),
+        phone: document.getElementById('bookPhone').value.trim(),
+        date: document.getElementById('bookDate').value,
+        time: document.getElementById('bookTime').value,
+        item: document.getElementById('bookItemSelect').value,
+        notes: document.getElementById('bookNotes').value.trim(),
+        status: 'Pending',
+        createdAt: new Date().toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })
+      };
+
+      state.bookings.unshift(booking);
+      saveState();
+      renderAllSections();
+      e.target.reset();
+      closeModal('bookingModal');
+      showToast('Farm visit booked! Our herdsman will confirm shortly.');
+    }
+
+    function openInterestModal(itemId) {
+      const item = state.items.find((i) => i.id === itemId);
+      if (!item) return;
+      state.activeInterestItem = item;
+      document.getElementById('interestItemLabel').textContent = `${item.name} (${item.price})`;
+      document.getElementById('interestModal').classList.remove('hidden');
+    }
+
+    function submitInterest(e) {
+      e.preventDefault();
+      const item = state.activeInterestItem;
+      if (!item) return;
+
+      item.interests = (Number(item.interests) || 0) + 1;
+      state.interests.unshift({
+        id: 'int-' + Date.now(),
+        itemName: item.name,
+        category: item.category,
+        visitorName: document.getElementById('intName').value.trim(),
+        contact: document.getElementById('intContact').value.trim(),
+        createdAt: new Date().toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })
+      });
+
+      saveState();
+      renderAllSections();
+      e.target.reset();
+      closeModal('interestModal');
+      showToast(`Interest logged for ${item.name}!`);
+    }
+
+    function openContactModal() {
+      document.getElementById('contactModal').classList.remove('hidden');
+    }
+
+    function submitContactMessage(e) {
+      e.preventDefault();
+      state.messages.unshift({
+        id: 'msg-' + Date.now(),
+        name: document.getElementById('msgName').value.trim(),
+        contact: document.getElementById('msgContact').value.trim(),
+        body: document.getElementById('msgBody').value.trim(),
+        createdAt: new Date().toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })
+      });
+      saveState();
+      renderAllSections();
+      e.target.reset();
+      closeModal('contactModal');
+      showToast('Message delivered to Farm Admin.');
+    }
+
+    // ---------------------------------------------------------
+    // 6. MINI AI FARM ASSISTANT ("FARM GENIUS") — INVENTORY-AWARE
+    // ---------------------------------------------------------
+    function toggleAIChat() {
+      const win = document.getElementById('aiChatWindow');
+      win.classList.toggle('hidden');
+      if (!win.classList.contains('hidden')) {
+        document.getElementById('aiInput').focus();
+      }
+    }
+
+    function askQuickQuestion(text) {
+      document.getElementById('aiInput').value = text;
+      handleAISubmit(new Event('submit'));
+    }
+
+    function handleAISubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('aiInput');
+      const question = input.value.trim();
+      if (!question) return;
+
+      appendAIMessage(question, 'user');
+      input.value = '';
+
+      setTimeout(() => {
+        const reply = generateSmartFarmReply(question);
+        appendAIMessage(reply, 'bot');
+      }, 280);
+    }
+
+    function appendAIMessage(text, sender) {
+      const feed = document.getElementById('aiMessages');
+      const div = document.createElement('div');
+      if (sender === 'user') {
+        div.className = 'ml-auto max-w-[82%] bg-[#0071E3] text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 shadow-sm leading-relaxed';
+        div.textContent = text;
+      } else {
+        div.className = 'mr-auto max-w-[90%] bg-white text-[#1D1D1F] rounded-2xl rounded-tl-sm p-3.5 shadow-sm border border-black/5 leading-relaxed';
+        div.innerHTML = text;
+      }
+      feed.appendChild(div);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function generateSmartFarmReply(rawQuery) {
+      const q = rawQuery.toLowerCase();
+
+      // 1. Check for youngest / age queries
+      if (q.includes('youngest') || q.includes('puppy') || q.includes('kid')) {
+        if (q.includes('husky') || q.includes('huskies') || q.includes('dog')) {
+          const huskies = state.items.filter((i) => i.category === 'huskies');
+          if (huskies.length) {
+            const youngest = huskies.find((h) => h.age.includes('5')) || huskies[0];
+            return `Our youngest Siberian Husky is <strong>${youngest.name}</strong> (${youngest.breed}), currently <strong>${youngest.age}</strong> old, weighing <strong>${youngest.weight}</strong>, priced at <strong>${youngest.price}</strong>. You can book a visit to meet ${youngest.name} in person!`;
+          }
+        }
+      }
+
+      // 2. Check specific categories in live inventory
+      const categoryMap = [
+        { keys: ['husky', 'huskies', 'dog', 'pup'], cat: 'huskies', label: 'Siberian Huskies' },
+        { keys: ['goat', 'boer', 'alpine', 'saanen', 'buck', 'doe'], cat: 'goats', label: 'Heritage Goats' },
+        { keys: ['chicken', 'hen', 'rooster', 'marans'], cat: 'chickens', label: 'Chickens' },
+        { keys: ['turkey', 'tom', 'bourbon'], cat: 'turkeys', label: 'Turkeys' },
+        { keys: ['duck', 'pekin', 'runner'], cat: 'ducks', label: 'Ducks' },
+        { keys: ['rabbit', 'bunny', 'flemish'], cat: 'rabbits', label: 'Rabbits' },
+        { keys: ['milk', 'egg', 'product', 'harvest'], cat: 'products', label: 'Farm-Gate Milk & Eggs' }
+      ];
+
+      for (const entry of categoryMap) {
+        if (entry.keys.some((k) => q.includes(k))) {
+          const matches = state.items.filter((i) => i.category === entry.cat);
+          if (matches.length === 0) {
+            return `We don't currently have items listed under ${entry.label}, though new stock arrives regularly. Feel free to message the farm admin!`;
+          }
+          const summaryList = matches
+            .map((m) => `• <strong>${m.name}</strong> (${m.age}, ${m.weight}) — <span class="text-[#0071E3] font-semibold">${m.price}</span> [${m.status}]`)
+            .join('<br/>');
+          return `Here is our live <strong>${entry.label}</strong> availability:<br/><div class="mt-1.5 space-y-1 text-xs">${summaryList}</div><div class="mt-2 text-xs text-[#6E6E73]">Click "Book Farm Visit" anytime to inspect or pick up at the farm gate.</div>`;
+        }
+      }
+
+      // 3. Buying process / location / visiting hours
+      if (q.includes('buy') || q.includes('purchase') || q.includes('ship') || q.includes('visit') || q.includes('where') || q.includes('hours')) {
+        return `All purchases at <strong>Aurelia Ridge Farm</strong> happen <strong>in person at the farm</strong> so you can inspect animal health and temperament firsthand.<br/><br/>• <strong>Hours:</strong> Tue–Sun, 8:00 AM – 5:30 PM<br/>• <strong>Location:</strong> Ridgeview Valley Rd, Plot 42<br/>• Tap <strong>Book Farm Visit</strong> at the top to reserve your time slot.`;
+      }
+
+      // 4. Care advice
+      if (q.includes('care') || q.includes('feed') || q.includes('diet')) {
+        return `Every animal adopted from Aurelia Ridge leaves with a complete <strong>7-day starter feed pack</strong>, vaccination record, and written care guide from our herdsmen. Ask about a specific species (Huskies, Goats, Poultry, or Rabbits) for tailored tips!`;
+      }
+
+      // 5. Direct name match across live inventory
+      const namedItem = state.items.find((i) => q.includes(i.name.toLowerCase()));
+      if (namedItem) {
+        return `<strong>${namedItem.name}</strong> (${namedItem.breed}) is currently <strong>${namedItem.status}</strong> at <strong>${namedItem.price}</strong>. Age: ${namedItem.age} · Weight: ${namedItem.weight} · Gender: ${namedItem.gender}. ${namedItem.description}`;
+      }
+
+      return `I currently track <strong>${state.items.length} live showcase listings</strong> across Huskies, Goats, Chickens, Turkeys, Ducks, Rabbits, and daily Milk &amp; Eggs. Try asking:<br/>• <em>"What goats are available?"</em><br/>• <em>"How much is raw goat milk?"</em><br/>• <em>"Tell me about your Huskies"</em>`;
+    }
+
+    // ---------------------------------------------------------
+    // 7. ADMIN CONTROL CENTRE (CRUD + MEDIA UPLOAD + LEADS)
+    // ---------------------------------------------------------
+    function openAdminGate() {
+      document.getElementById('adminPinModal').classList.remove('hidden');
+    }
+
+    function verifyAdminPin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('adminPinInput').value.trim();
+      if (pin === '1234') {
+        closeModal('adminPinModal');
+        document.getElementById('adminDashboardModal').classList.remove('hidden');
+        renderAdminLists();
+        lucide.createIcons();
+      } else {
+        showToast('Incorrect PIN. Use demo PIN: 1234');
+      }
+    }
+
+    function switchAdminTab(tabName) {
+      ['inventory', 'bookings', 'interests', 'messages'].forEach((t) => {
+        document.getElementById(`adminPane-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`adminTab-${t}`);
+        btn.classList.remove('bg-[#1D1D1F]', 'text-white');
+        btn.classList.add('bg-[#F5F5F7]', 'text-[#1D1D1F]');
+      });
+      document.getElementById(`adminPane-${tabName}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`adminTab-${tabName}`);
+      activeBtn.classList.add('bg-[#1D1D1F]', 'text-white');
+      activeBtn.classList.remove('bg-[#F5F5F7]', 'text-[#1D1D1F]');
+    }
+
+    function handleLocalImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        document.getElementById('itemImage').value = e.target.result;
+        showToast('Photo loaded into form!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleLocalVideoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const blobUrl = URL.createObjectURL(file);
+      document.getElementById('itemVideo').value = blobUrl;
+      showToast('Video clip attached for this session!');
+    }
+
+    function saveShowcaseItem(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editItemId').value;
+      const payload = {
+        id: editId || 'item-' + Date.now(),
+        category: document.getElementById('itemCategory').value,
+        status: document.getElementById('itemStatus').value,
+        name: document.getElementById('itemName').value.trim(),
+        breed: document.getElementById('itemBreed').value.trim(),
+        price: document.getElementById('itemPrice').value.trim(),
+        weight: document.getElementById('itemWeight').value.trim(),
+        age: document.getElementById('itemAge').value.trim(),
+        gender: document.getElementById('itemGender').value.trim(),
+        image: document.getElementById('itemImage').value.trim(),
+        video: document.getElementById('itemVideo').value.trim(),
+        description: document.getElementById('itemDesc').value.trim(),
+        interests: 0
+      };
+
+      if (editId) {
+        const idx = state.items.findIndex((i) => i.id === editId);
+        if (idx !== -1) {
+          payload.interests = state.items[idx].interests || 0;
+          state.items[idx] = payload;
+        }
+        showToast(`Updated "${payload.name}" in live showcase.`);
+      } else {
+        state.items.unshift(payload);
+        showToast(`Published "${payload.name}" to live showcase!`);
+      }
+
+      saveState();
+      resetAdminForm();
+      renderAllSections();
+    }
+
+    function editShowcaseItem(id) {
+      const item = state.items.find((i) => i.id === id);
+      if (!item) return;
+
+      document.getElementById('editItemId').value = item.id;
+      document.getElementById('itemCategory').value = item.category;
+      document.getElementById('itemStatus').value = item.status;
+      document.getElementById('itemName').value = item.name;
+      document.getElementById('itemBreed').value = item.breed;
+      document.getElementById('itemPrice').value = item.price;
+      document.getElementById('itemWeight').value = item.weight;
+      document.getElementById('itemAge').value = item.age;
+      document.getElementById('itemGender').value = item.gender;
+      document.getElementById('itemImage').value = item.image;
+      document.getElementById('itemVideo').value = item.video || '';
+      document.getElementById('itemDesc').value = item.description;
+
+      document.getElementById('adminFormTitle').textContent = `Editing: ${item.name}`;
+      document.getElementById('adminSubmitBtn').textContent = 'Save Changes';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+    }
+
+    function resetAdminForm() {
+      document.getElementById('editItemId').value = '';
+      document.getElementById('adminFormTitle').textContent = 'Add New Animal or Product';
+      document.getElementById('adminSubmitBtn').textContent = 'Publish to Live Showcase';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+      document.querySelector('#adminPane-inventory form').reset();
+    }
+
+    function deleteShowcaseItem(id) {
+      state.items = state.items.filter((i) => i.id !== id);
+      saveState();
+      renderAllSections();
+      showToast('Listing removed from showcase.');
+    }
+
+    function toggleBookingStatus(id) {
+      const bk = state.bookings.find((b) => b.id === id);
+      if (!bk) return;
+      bk.status = bk.status === 'Confirmed' ? 'Pending' : 'Confirmed';
+      saveState();
+      renderAdminLists();
+      showToast(`Booking marked as ${bk.status}.`);
+    }
+
+    function renderAdminLists() {
+      document.getElementById('countInventoryTab').textContent = state.items.length;
+      document.getElementById('countBookingsTab').textContent = state.bookings.length;
+      document.getElementById('countInterestsTab').textContent = state.interests.length;
+      document.getElementById('countMessagesTab').textContent = state.messages.length;
+
+      // 1. Inventory List
+      const invList = document.getElementById('adminInventoryList');
+      invList.innerHTML = state.items
+        .map(
+          (item) => `
+          <div class="bg-white p-3.5 rounded-2xl border border-black/5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${item.image}" onerror="this.src='https://placehold.co/100x100?text=Farm'" class="w-12 h-12 rounded-xl object-cover shrink-0" />
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-semibold text-xs sm:text-sm truncate">${item.name}</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#F5F5F7] uppercase font-medium">${item.category}</span>
+                </div>
+                <div class="text-[11px] text-[#6E6E73] truncate">
+                  ${item.price} · ${item.weight} · ${item.age} · ${item.gender} · <strong>${item.status}</strong>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="editShowcaseItem('${item.id}')" class="px-3 py-1.5 rounded-full bg-[#F5F5F7] hover:bg-[#0071E3] hover:text-white text-xs font-medium transition-colors">
+                Edit
+              </button>
+              <button onclick="deleteShowcaseItem('${item.id}')" class="p-1.5 rounded-full bg-rose-500/10 hover:bg-rose-500 text-rose-600 hover:text-white transition-colors" title="Delete">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+
+      // 2. Bookings List
+      const bkList = document.getElementById('adminBookingsList');
+      bkList.innerHTML =
+        state.bookings.length === 0
+          ? `<div class="col-span-full text-xs text-[#6E6E73] py-8 text-center">No farm visit bookings yet.</div>`
+          : state.bookings
+              .map(
+                (b) => `
+              <div class="bg-white p-5 rounded-2xl border border-black/5 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-semibold text-sm">${b.name}</span>
+                  <button onclick="toggleBookingStatus('${b.id}')" class="text-[11px] font-semibold px-3 py-1 rounded-full ${
+                  b.status === 'Confirmed' ? 'bg-emerald-500/15 text-emerald-700' : 'bg-amber-500/15 text-amber-700'
+                }">
+                    ${b.status}
+                  </button>
+                </div>
+                <div class="text-xs text-[#0071E3] font-medium">${b.item}</div>
+                <div class="text-xs text-[#6E6E73]">📅 ${b.date} · ${b.time}</div>
+                <div class="text-xs text-[#6E6E73]">📞 ${b.phone}</div>
+                ${b.notes ? `<p class="text-xs bg-[#F5F5F7] p-2.5 rounded-xl text-[#1D1D1F]">"${b.notes}"</p>` : ''}
+              </div>
+            `
+              )
+              .join('');
+
+      // 3. Interests List
+      const intList = document.getElementById('adminInterestsList');
+      intList.innerHTML =
+        state.interests.length === 0
+          ? `<div class="col-span-full text-xs text-[#6E6E73] py-8 text-center">No new interest alerts logged yet.</div>`
+          : state.interests
+              .map(
+                (i) => `
+              <div class="bg-white p-5 rounded-2xl border border-black/5 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-semibold text-sm">${i.visitorName}</span>
+                  <span class="text-[11px] text-[#86868B]">${i.createdAt}</span>
+                </div>
+                <div class="text-xs font-medium text-rose-600">Interested in: ${i.itemName}</div>
+                <div class="text-xs text-[#6E6E73]">Contact: ${i.contact}</div>
+              </div>
+            `
+              )
+              .join('');
+
+      // 4. Messages List
+      const msgList = document.getElementById('adminMessagesList');
+      msgList.innerHTML =
+        state.messages.length === 0
+          ? `<div class="col-span-full text-xs text-[#6E6E73] py-8 text-center">Inbox is empty.</div>`
+          : state.messages
+              .map(
+                (m) => `
+              <div class="bg-white p-5 rounded-2xl border border-black/5 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-semibold text-sm">${m.name}</span>
+                  <span class="text-[11px] text-[#86868B]">${m.createdAt}</span>
+                </div>
+                <div class="text-xs text-[#0071E3]">${m.contact}</div>
+                <p class="text-xs text-[#1D1D1F] bg-[#F5F5F7] p-3 rounded-xl leading-relaxed">${m.body}</p>
+              </div>
+            `
+              )
+              .join('');
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEYS.ITEMS);
+      localStorage.removeItem(STORAGE_KEYS.BOOKINGS);
+      localStorage.removeItem(STORAGE_KEYS.INTERESTS);
+      localStorage.removeItem(STORAGE_KEYS.MESSAGES);
+      loadState();
+      renderAllSections();
+      showToast('Demo farm data restored.');
+    }
+
+    // ---------------------------------------------------------
+    // 8. UI HELPERS (MODALS, MOBILE MENU, TOAST)
+    // ---------------------------------------------------------
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
+    }
+
+    let toastTimer;
+    function showToast(message) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastText').textContent = message;
+      banner.classList.remove('opacity-0', 'translate-y-0');
+      banner.classList.add('opacity-100', 'translate-y-2');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('opacity-0');
+        banner.classList.remove('opacity-100', 'translate-y-2');
+      }, 3200);
+    }
+
+    // Initialize Application on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAllSections();
+    });
+  </script>
+</body>
+</html>
