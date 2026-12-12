@@ -100,8 +100,8 @@
   ========================================================== -->
   <header class="fixed top-0 left-0 right-0 z-40 apple-nav border-b border-black/10 transition-all">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
-      <!-- Brand Logo -->
-      <a href="#top" class="flex items-center gap-2.5 group">
+      <!-- Brand Logo (5 rapid taps within 2s unlocks stealth Admin Gate on mobile) -->
+      <a href="#top" id="stealthBrandTrigger" onclick="handleLogoSecretTap(event)" class="flex items-center gap-2.5 group select-none">
         <div class="w-7 h-7 rounded-full bg-black text-white flex items-center justify-center transition-transform group-hover:scale-105">
           <i data-lucide="sprout" class="w-4 h-4"></i>
         </div>
@@ -117,18 +117,13 @@
         <a href="#products" class="hover:text-[#0071E3] transition-colors">Milk &amp; Eggs</a>
       </nav>
 
-      <!-- Action Pills -->
+      <!-- Action Pills (Zero Public Admin Footprint) -->
       <div class="flex items-center gap-2 sm:gap-3">
         <button onclick="openContactModal()" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-[#1D1D1F]/80 hover:text-[#0071E3] px-3 py-1.5 rounded-full transition-colors">
           Contact
         </button>
         <button onclick="openBookingModal()" class="bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-medium px-4 py-1.5 rounded-full shadow-sm transition-all active:scale-95">
           Book Farm Visit
-        </button>
-        <button onclick="openAdminGate()" title="Admin Control Centre" class="relative inline-flex items-center gap-1.5 text-xs font-medium bg-black/5 hover:bg-black/10 text-[#1D1D1F] px-3 py-1.5 rounded-full transition-colors">
-          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Admin</span>
-          <span id="adminBadgeCount" class="hidden w-2 h-2 rounded-full bg-[#0071E3]"></span>
         </button>
         <!-- Mobile Menu Toggle -->
         <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-full hover:bg-black/5">
@@ -146,7 +141,7 @@
       <a href="#products" onclick="toggleMobileMenu()" class="block py-1 text-[#1D1D1F]">Fresh Goat Milk &amp; Eggs</a>
       <div class="pt-2 border-t border-black/10 flex gap-3">
         <button onclick="toggleMobileMenu(); openContactModal()" class="flex-1 py-2 rounded-full border border-black/15 text-xs font-medium">Contact Farm</button>
-        <button onclick="toggleMobileMenu(); openAdminGate()" class="flex-1 py-2 rounded-full bg-black text-white text-xs font-medium">Control Centre</button>
+        <button onclick="toggleMobileMenu(); openBookingModal()" class="flex-1 py-2 rounded-full bg-[#0071E3] text-white text-xs font-medium">Book Visit</button>
       </div>
     </div>
   </header>
@@ -372,149 +367,62 @@
       <div class="flex items-center gap-6">
         <button onclick="openBookingModal()" class="hover:text-[#1D1D1F] transition-colors">Book Visit</button>
         <button onclick="openContactModal()" class="hover:text-[#1D1D1F] transition-colors">Contact</button>
-        <button onclick="openAdminGate()" class="hover:text-[#0071E3] font-medium transition-colors">Admin Control Centre</button>
+        <a href="#top" class="hover:text-[#1D1D1F] transition-colors">Back to Top</a>
       </div>
     </div>
   </footer>
 
   <!-- =========================================================
-       FLOATING MINI AI ASSISTANT ("FARM GENIUS")
+       MODAL 1: ANIMAL & PRODUCT SPEC + VIDEO LIGHTBOX
   ========================================================== -->
-  <div class="fixed bottom-5 right-5 z-50 flex flex-col items-end">
-    <!-- Chat Window -->
-    <div id="aiChatWindow" class="hidden mb-3 w-[92vw] sm:w-[390px] rounded-3xl bg-white/95 backdrop-blur-2xl shadow-2xl border border-black/10 overflow-hidden transition-all">
-      <!-- Chat Header -->
-      <div class="bg-[#1D1D1F] text-white px-5 py-4 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-[#0071E3] to-[#5AC8FA] flex items-center justify-center">
-            <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
-          </div>
+  <div id="specModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xl flex items-center justify-center p-4">
+    <div class="bg-white text-[#1D1D1F] w-full max-w-3xl rounded-3xl overflow-hidden shadow-2xl border border-black/10">
+      <div class="relative aspect-video bg-black" id="specMediaContainer"></div>
+      <div class="p-6 sm:p-8">
+        <div class="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h4 class="text-sm font-semibold leading-none">Farm Genius AI</h4>
-            <span class="text-[11px] text-emerald-400 flex items-center gap-1 mt-1">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Live Inventory Connected
-            </span>
+            <span id="specCategoryBadge" class="text-[11px] font-semibold uppercase tracking-wider text-[#0071E3]">Category</span>
+            <h3 id="specTitle" class="text-2xl sm:text-3xl font-semibold tracking-tight mt-0.5">Name</h3>
+            <p id="specBreed" class="text-xs sm:text-sm text-[#6E6E73] mt-0.5">Breed</p>
           </div>
-        </div>
-        <button onclick="toggleAIChat()" class="p-1.5 rounded-full hover:bg-white/10 text-white/70 hover:text-white">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-
-      <!-- Messages Feed -->
-      <div id="aiMessages" class="h-80 overflow-y-auto p-4 space-y-3 bg-[#F5F5F7]/70 text-sm">
-        <div class="bg-white rounded-2xl rounded-tl-sm p-3.5 shadow-sm border border-black/5 text-[#1D1D1F] leading-relaxed">
-          Welcome to <strong>Aurelia Ridge Farm</strong>. I have real-time access to all our Huskies, Goats, Poultry, Rabbits, Milk &amp; Eggs. Ask me about pricing, ages, weights, or care tips!
-        </div>
-      </div>
-
-      <!-- Quick Prompt Chips -->
-      <div class="px-3 py-2 bg-white border-t border-black/5 flex gap-1.5 overflow-x-auto no-scrollbar">
-        <button onclick="askQuickQuestion('Which husky is youngest?')" class="shrink-0 text-[11px] font-medium bg-[#F5F5F7] hover:bg-[#0071E3] hover:text-white text-[#1D1D1F] px-3 py-1.5 rounded-full transition-colors">
-          Youngest husky?
-        </button>
-        <button onclick="askQuickQuestion('How much is goat milk and duck eggs?')" class="shrink-0 text-[11px] font-medium bg-[#F5F5F7] hover:bg-[#0071E3] hover:text-white text-[#1D1D1F] px-3 py-1.5 rounded-full transition-colors">
-          Milk &amp; egg prices?
-        </button>
-        <button onclick="askQuickQuestion('What goats are available?')" class="shrink-0 text-[11px] font-medium bg-[#F5F5F7] hover:bg-[#0071E3] hover:text-white text-[#1D1D1F] px-3 py-1.5 rounded-full transition-colors">
-          Available goats?
-        </button>
-        <button onclick="askQuickQuestion('How do I buy from the farm?')" class="shrink-0 text-[11px] font-medium bg-[#F5F5F7] hover:bg-[#0071E3] hover:text-white text-[#1D1D1F] px-3 py-1.5 rounded-full transition-colors">
-          How buying works?
-        </button>
-      </div>
-
-      <!-- Input Bar -->
-      <form onsubmit="handleAISubmit(event)" class="p-3 bg-white border-t border-black/10 flex items-center gap-2">
-        <input
-          id="aiInput"
-          type="text"
-          placeholder="Ask about animals, prices, care..."
-          class="flex-1 text-sm bg-[#F5F5F7] rounded-full px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
-        />
-        <button type="submit" class="w-9 h-9 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white flex items-center justify-center shrink-0 transition-transform active:scale-90">
-          <i data-lucide="arrow-up" class="w-4 h-4"></i>
-        </button>
-      </form>
-    </div>
-
-    <!-- Floating Trigger Pill -->
-    <button onclick="toggleAIChat()" class="group flex items-center gap-2.5 bg-[#1D1D1F] hover:bg-black text-white pl-4 pr-5 py-3.5 rounded-full shadow-2xl border border-white/15 transition-all hover:scale-105 active:scale-95">
-      <span class="w-7 h-7 rounded-full bg-gradient-to-tr from-[#0071E3] to-[#5AC8FA] flex items-center justify-center">
-        <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
-      </span>
-      <span class="text-xs sm:text-sm font-medium">Ask Farm AI</span>
-    </button>
-  </div>
-
-  <!-- =========================================================
-       MODAL 1: DEEP-DIVE ANIMAL / PRODUCT SPEC & VIDEO DRAWER
-  ========================================================== -->
-  <div id="specModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-white text-[#1D1D1F] w-full max-w-3xl rounded-3xl overflow-hidden shadow-2xl border border-black/10 max-h-[92vh] flex flex-col">
-      <!-- Top Bar -->
-      <div class="px-6 py-4 border-b border-black/10 flex items-center justify-between">
-        <span id="specCategoryBadge" class="text-xs font-semibold uppercase tracking-wider text-[#0071E3]">Category</span>
-        <button onclick="closeModal('specModal')" class="p-2 rounded-full bg-[#F5F5F7] hover:bg-black/10">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-
-      <!-- Modal Content -->
-      <div class="overflow-y-auto p-6 sm:p-8 space-y-6">
-        <!-- Media Toggle (Photo / Video) -->
-        <div class="relative rounded-2xl overflow-hidden bg-black aspect-video">
-          <div id="specMediaContainer" class="w-full h-full"></div>
-          <div id="specMediaToggleWrap" class="absolute bottom-3 right-3 flex gap-1.5 bg-black/70 backdrop-blur-md p-1 rounded-full border border-white/15">
-            <button onclick="switchSpecMedia('photo')" id="btnSpecPhoto" class="px-3 py-1 rounded-full text-xs font-medium bg-white text-black">Photo</button>
-            <button onclick="switchSpecMedia('video')" id="btnSpecVideo" class="px-3 py-1 rounded-full text-xs font-medium text-white hover:bg-white/10">Video</button>
+          <div class="flex items-center gap-2">
+            <div id="specMediaToggle" class="hidden bg-black/85 p-1 rounded-full text-xs font-medium">
+              <button id="btnSpecPhoto" onclick="switchSpecMedia('photo')" class="px-3 py-1 rounded-full bg-white text-black transition-all">Photo</button>
+              <button id="btnSpecVideo" onclick="switchSpecMedia('video')" class="px-3 py-1 rounded-full text-white transition-all">Video</button>
+            </div>
+            <button onclick="closeModal('specModal')" class="p-2 rounded-full bg-[#F5F5F7] hover:bg-black/10">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
           </div>
         </div>
 
-        <!-- Title & Price -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h3 id="specTitle" class="text-2xl sm:text-3xl font-semibold tracking-tight">Name</h3>
-            <p id="specBreed" class="text-sm text-[#6E6E73] mt-0.5">Breed / Lineage</p>
+        <div class="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div class="bg-[#F5F5F7] p-3 rounded-2xl">
+            <span class="text-[#86868B] block">Farm-Gate Price</span>
+            <strong id="specPrice" class="text-sm font-semibold text-[#0071E3] mt-0.5 block">$0</strong>
           </div>
-          <div class="text-left sm:text-right">
-            <div id="specPrice" class="text-2xl font-semibold text-[#1D1D1F]">$0</div>
-            <span id="specStatus" class="inline-block text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 mt-1">Available</span>
+          <div class="bg-[#F5F5F7] p-3 rounded-2xl">
+            <span class="text-[#86868B] block">Weight / Size</span>
+            <strong id="specWeight" class="text-sm font-semibold mt-0.5 block">-</strong>
           </div>
-        </div>
-
-        <!-- Apple-Style Technical Specs Grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="p-3.5 rounded-2xl bg-[#F5F5F7]">
-            <div class="text-[11px] uppercase tracking-wider text-[#86868B]">Age / Freshness</div>
-            <div id="specAge" class="text-sm font-semibold mt-1">—</div>
+          <div class="bg-[#F5F5F7] p-3 rounded-2xl">
+            <span class="text-[#86868B] block">Age / Harvest</span>
+            <strong id="specAge" class="text-sm font-semibold mt-0.5 block">-</strong>
           </div>
-          <div class="p-3.5 rounded-2xl bg-[#F5F5F7]">
-            <div class="text-[11px] uppercase tracking-wider text-[#86868B]">Weight / Volume</div>
-            <div id="specWeight" class="text-sm font-semibold mt-1">—</div>
-          </div>
-          <div class="p-3.5 rounded-2xl bg-[#F5F5F7]">
-            <div class="text-[11px] uppercase tracking-wider text-[#86868B]">Gender / Type</div>
-            <div id="specGender" class="text-sm font-semibold mt-1">—</div>
-          </div>
-          <div class="p-3.5 rounded-2xl bg-[#F5F5F7]">
-            <div class="text-[11px] uppercase tracking-wider text-[#86868B]">Visitor Interest</div>
-            <div id="specInterests" class="text-sm font-semibold text-[#0071E3] mt-1">0 people</div>
+          <div class="bg-[#F5F5F7] p-3 rounded-2xl">
+            <span class="text-[#86868B] block">Gender / Unit</span>
+            <strong id="specGender" class="text-sm font-semibold mt-0.5 block">-</strong>
           </div>
         </div>
 
-        <!-- Description -->
-        <p id="specDescription" class="text-sm sm:text-base text-[#424245] leading-relaxed"></p>
+        <p id="specDesc" class="mt-4 text-sm text-[#424245] leading-relaxed"></p>
 
-        <!-- Action Buttons -->
-        <div class="pt-4 border-t border-black/10 flex flex-col sm:flex-row gap-3">
-          <button id="specInterestBtn" class="flex-1 py-3.5 px-6 rounded-full bg-[#F5F5F7] hover:bg-black/10 text-[#1D1D1F] font-medium text-sm flex items-center justify-center gap-2 transition-all">
-            <i data-lucide="heart" class="w-4 h-4 text-rose-500"></i>
-            <span>Show Interest</span>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <button id="specInterestBtn" class="flex-1 py-3 px-5 rounded-full bg-[#F5F5F7] hover:bg-black/10 text-xs sm:text-sm font-semibold transition-all">
+            Show Buying Interest
           </button>
-          <button id="specBookBtn" class="flex-1 py-3.5 px-6 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white font-medium text-sm flex items-center justify-center gap-2 transition-all">
-            <i data-lucide="calendar" class="w-4 h-4"></i>
-            <span>Book Visit to Inspect &amp; Buy</span>
+          <button id="specBookBtn" class="flex-1 py-3 px-5 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs sm:text-sm font-semibold transition-all">
+            Book In-Person Visit
           </button>
         </div>
       </div>
@@ -522,59 +430,59 @@
   </div>
 
   <!-- =========================================================
-       MODAL 2: BOOK FARM VISIT / APPOINTMENT MODAL
+       MODAL 2: BOOK A PRIVATE FARM VISIT
   ========================================================== -->
-  <div id="bookingModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-white text-[#1D1D1F] w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl border border-black/10">
-      <div class="px-6 py-5 border-b border-black/10 flex items-center justify-between">
+  <div id="bookingModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xl flex items-center justify-center p-4">
+    <div class="bg-white text-[#1D1D1F] w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-2xl border border-black/10">
+      <div class="flex items-center justify-between mb-4">
         <div>
-          <h3 class="text-lg font-semibold">Book a Farm Visit</h3>
-          <p class="text-xs text-[#6E6E73]">All purchases take place in person at Aurelia Ridge</p>
+          <h3 class="text-xl font-semibold">Book a Private Farm Visit</h3>
+          <p class="text-xs text-[#6E6E73] mt-0.5">All purchases are completed in person at Aurelia Ridge Farm.</p>
         </div>
         <button onclick="closeModal('bookingModal')" class="p-2 rounded-full bg-[#F5F5F7] hover:bg-black/10">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <form onsubmit="submitBooking(event)" class="p-6 space-y-4">
-        <div>
-          <label class="block text-xs font-medium text-[#6E6E73] mb-1">Full Name *</label>
-          <input id="bookName" required type="text" placeholder="e.g., Amara Okafor" class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
-        </div>
-
+      <form onsubmit="submitBooking(event)" class="space-y-3.5 text-xs">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-[#6E6E73] mb-1">Phone / WhatsApp *</label>
-            <input id="bookPhone" required type="tel" placeholder="+254 712 345 678" class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
+            <label class="block font-medium text-[#6E6E73] mb-1">Your Full Name *</label>
+            <input id="bookName" required type="text" placeholder="Jane Doe" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-[#6E6E73] mb-1">Preferred Date *</label>
-            <input id="bookDate" required type="date" class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
+            <label class="block font-medium text-[#6E6E73] mb-1">Phone / WhatsApp *</label>
+            <input id="bookPhone" required type="tel" placeholder="+254 700 000 000" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-[#6E6E73] mb-1">Time Slot</label>
-            <select id="bookTime" class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+            <label class="block font-medium text-[#6E6E73] mb-1">Preferred Visit Date *</label>
+            <input id="bookDate" required type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
+          </div>
+          <div>
+            <label class="block font-medium text-[#6E6E73] mb-1">Time Window *</label>
+            <select id="bookTime" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
               <option>09:00 AM (Morning Tour)</option>
-              <option>11:30 AM (Midday Inspection)</option>
-              <option>02:30 PM (Afternoon Visit)</option>
+              <option>11:30 AM (Midday Viewing)</option>
+              <option>02:30 PM (Afternoon Pasture)</option>
               <option>04:30 PM (Evening Milking)</option>
             </select>
           </div>
-          <div>
-            <label class="block text-xs font-medium text-[#6E6E73] mb-1">Animal / Product of Interest</label>
-            <select id="bookItemSelect" class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]"></select>
-          </div>
         </div>
 
         <div>
-          <label class="block text-xs font-medium text-[#6E6E73] mb-1">Notes or Questions for the Herdsman</label>
-          <textarea id="bookNotes" rows="2" placeholder="Let us know how many visitors or specific traits you're looking for..." class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]"></textarea>
+          <label class="block font-medium text-[#6E6E73] mb-1">Animal or Product of Interest *</label>
+          <select id="bookItemSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"></select>
         </div>
 
-        <button type="submit" class="w-full py-3.5 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white font-medium text-sm shadow-md transition-all">
+        <div>
+          <label class="block font-medium text-[#6E6E73] mb-1">Notes or Questions for Herdsman</label>
+          <textarea id="bookNotes" rows="2" placeholder="Number of visitors, specific traits you want to inspect..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white font-semibold text-xs sm:text-sm transition-all">
           Confirm Farm Appointment
         </button>
       </form>
@@ -582,66 +490,61 @@
   </div>
 
   <!-- =========================================================
-       MODAL 3: SHOW INTEREST QUICK MODAL
+       MODAL 3: SHOW BUYING INTEREST
   ========================================================== -->
-  <div id="interestModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-white text-[#1D1D1F] w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border border-black/10">
-      <div class="px-6 py-5 border-b border-black/10 flex items-center justify-between">
-        <div>
-          <h3 class="text-lg font-semibold">Register Buying Interest</h3>
-          <p id="interestItemLabel" class="text-xs text-[#0071E3] font-medium mt-0.5">Selected Item</p>
-        </div>
+  <div id="interestModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xl flex items-center justify-center p-4">
+    <div class="bg-white text-[#1D1D1F] w-full max-w-md rounded-3xl p-6 sm:p-7 shadow-2xl border border-black/10">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-semibold">Register Buying Interest</h3>
         <button onclick="closeModal('interestModal')" class="p-2 rounded-full bg-[#F5F5F7] hover:bg-black/10">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <form onsubmit="submitInterest(event)" class="p-6 space-y-4">
-        <p class="text-xs text-[#6E6E73] leading-relaxed">
-          Expressing interest notifies our farm team to hold updates for you and prioritizes your in-person viewing.
-        </p>
+      <p class="text-xs text-[#6E6E73] mb-4">
+        Expressing interest in <strong id="interestItemLabel" class="text-[#1D1D1F]">Item</strong> notifies the farm owner so they can hold priority viewing for your visit.
+      </p>
+      <form onsubmit="submitInterest(event)" class="space-y-3 text-xs">
         <div>
-          <label class="block text-xs font-medium text-[#6E6E73] mb-1">Your Name *</label>
-          <input id="intName" required type="text" placeholder="Your full name" class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
+          <label class="block font-medium text-[#6E6E73] mb-1">Your Name *</label>
+          <input id="intName" required type="text" placeholder="Alex Mwangi" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-[#6E6E73] mb-1">Phone / WhatsApp or Email *</label>
-          <input id="intContact" required type="text" placeholder="+254 700 000 000" class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
+          <label class="block font-medium text-[#6E6E73] mb-1">Phone or Email *</label>
+          <input id="intContact" required type="text" placeholder="+254 712 345 678" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
         </div>
-        <button type="submit" class="w-full py-3 rounded-full bg-[#1D1D1F] hover:bg-black text-white font-medium text-sm transition-all">
-          Send Interest Alert to Admin
+        <button type="submit" class="w-full py-3 rounded-full bg-[#1D1D1F] hover:bg-black text-white font-semibold transition-all">
+          Send Interest Alert
         </button>
       </form>
     </div>
   </div>
 
   <!-- =========================================================
-       MODAL 4: DIRECT ADMIN CONTACT MODAL
+       MODAL 4: DIRECT CONTACT FARM ADMIN
   ========================================================== -->
-  <div id="contactModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-white text-[#1D1D1F] w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border border-black/10">
-      <div class="px-6 py-5 border-b border-black/10 flex items-center justify-between">
-        <div>
-          <h3 class="text-lg font-semibold">Contact Farm Admin</h3>
-          <p class="text-xs text-[#6E6E73]">Direct line to Aurelia Ridge management</p>
-        </div>
+  <div id="contactModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xl flex items-center justify-center p-4">
+    <div class="bg-white text-[#1D1D1F] w-full max-w-md rounded-3xl p-6 sm:p-7 shadow-2xl border border-black/10">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-semibold">Message Farm Admin</h3>
         <button onclick="closeModal('contactModal')" class="p-2 rounded-full bg-[#F5F5F7] hover:bg-black/10">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <form onsubmit="submitContactMessage(event)" class="p-6 space-y-4">
+      <p class="text-xs text-[#6E6E73] mb-4">Ask about bloodlines, bulk milk/egg reservations, or directions to Aurelia Ridge.</p>
+      <form onsubmit="submitContactMessage(event)" class="space-y-3 text-xs">
         <div>
-          <label class="block text-xs font-medium text-[#6E6E73] mb-1">Your Name *</label>
-          <input id="msgName" required type="text" placeholder="Jane Doe" class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
+          <label class="block font-medium text-[#6E6E73] mb-1">Your Name *</label>
+          <input id="msgName" required type="text" placeholder="Your name" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-[#6E6E73] mb-1">Phone / Email *</label>
-          <input id="msgContact" required type="text" placeholder="jane@example.com / +254..." class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
+          <label class="block font-medium text-[#6E6E73] mb-1">Phone or Email *</label>
+          <input id="msgContact" required type="text" placeholder="How should we reach you?" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-[#6E6E73] mb-1">Message *</label>
-          <textarea id="msgBody" required rows="3" placeholder="Ask about herd vaccinations, bulk milk orders, or directions..." class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]"></textarea>
+          <label class="block font-medium text-[#6E6E73] mb-1">Message *</label>
+          <textarea id="msgBody" required rows="3" placeholder="Write your inquiry..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"></textarea>
         </div>
-        <button type="submit" class="w-full py-3 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white font-medium text-sm transition-all">
+        <button type="submit" class="w-full py-3 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white font-semibold transition-all">
           Send Message
         </button>
       </form>
@@ -649,32 +552,91 @@
   </div>
 
   <!-- =========================================================
-       MODAL 5: ADMIN PIN GATE
+       FLOATING MINI AI ASSISTANT ("FARM GENIUS")
   ========================================================== -->
-  <div id="adminPinModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xl flex items-center justify-center p-4">
+  <div class="fixed bottom-5 right-5 z-40">
+    <!-- Chat Window -->
+    <div id="aiChatWindow" class="hidden mb-3 w-[340px] sm:w-[380px] rounded-3xl bg-white/95 backdrop-blur-2xl border border-black/10 shadow-2xl overflow-hidden flex flex-col">
+      <div class="bg-[#1D1D1F] text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-[#0071E3] flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h4 class="text-xs font-semibold">Farm Genius AI</h4>
+            <p class="text-[10px] text-[#86868B]">Live Livestock &amp; Harvest Concierge</p>
+          </div>
+        </div>
+        <button onclick="toggleAIChat()" class="p-1.5 rounded-full hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Messages Feed -->
+      <div id="aiMessages" class="h-72 overflow-y-auto p-4 space-y-3 text-xs bg-[#F5F5F7]">
+        <div class="mr-auto max-w-[90%] bg-white text-[#1D1D1F] rounded-2xl rounded-tl-sm p-3.5 shadow-sm border border-black/5 leading-relaxed">
+          Welcome to <strong>Aurelia Ridge Farm</strong>! Ask me anything about our live Huskies, Goats, Poultry, Rabbits, raw goat milk, eggs, or visiting hours.
+        </div>
+      </div>
+
+      <!-- Quick Prompt Chips -->
+      <div class="px-3 py-2 bg-white border-t border-black/5 flex gap-1.5 overflow-x-auto no-scrollbar">
+        <button onclick="askQuickQuestion('What huskies are available?')" class="shrink-0 px-2.5 py-1 rounded-full bg-[#F5F5F7] hover:bg-black/10 text-[11px] font-medium">Huskies</button>
+        <button onclick="askQuickQuestion('Tell me about your goats')" class="shrink-0 px-2.5 py-1 rounded-full bg-[#F5F5F7] hover:bg-black/10 text-[11px] font-medium">Goats</button>
+        <button onclick="askQuickQuestion('How much is raw goat milk & eggs?')" class="shrink-0 px-2.5 py-1 rounded-full bg-[#F5F5F7] hover:bg-black/10 text-[11px] font-medium">Milk &amp; Eggs</button>
+        <button onclick="askQuickQuestion('How do I buy an animal?')" class="shrink-0 px-2.5 py-1 rounded-full bg-[#F5F5F7] hover:bg-black/10 text-[11px] font-medium">How to Buy</button>
+      </div>
+
+      <!-- Input Form -->
+      <form onsubmit="handleAISubmit(event)" class="p-3 bg-white border-t border-black/10 flex items-center gap-2">
+        <input id="aiInput" type="text" placeholder="Ask about breeds, prices, ages..." class="flex-1 text-xs px-3.5 py-2.5 rounded-full bg-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
+        <button type="submit" class="w-9 h-9 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white flex items-center justify-center shrink-0">
+          <i data-lucide="arrow-up" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </div>
+
+    <!-- Floating Trigger Pill -->
+    <button onclick="toggleAIChat()" class="ml-auto flex items-center gap-2.5 bg-[#1D1D1F] hover:bg-black text-white px-5 py-3.5 rounded-full shadow-2xl border border-white/15 transition-all active:scale-95">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <i data-lucide="sparkles" class="w-4 h-4 text-[#2997FF]"></i>
+      <span class="text-xs font-semibold">Ask Farm AI</span>
+    </button>
+  </div>
+
+  <!-- =========================================================
+       MODAL 5: STEALTH OWNER PASSCODE GATE (WITH BRUTE-FORCE LOCKOUT)
+  ========================================================== -->
+  <div id="adminPinModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-xl flex items-center justify-center p-4">
     <div class="bg-[#161617] text-white w-full max-w-sm rounded-3xl p-7 border border-white/15 shadow-2xl text-center">
       <div class="w-12 h-12 rounded-2xl bg-[#0071E3]/20 text-[#2997FF] flex items-center justify-center mx-auto mb-4">
-        <i data-lucide="shield-check" class="w-6 h-6"></i>
+        <i data-lucide="lock" class="w-6 h-6"></i>
       </div>
-      <h3 class="text-xl font-semibold">Admin Control Centre</h3>
-      <p class="text-xs text-[#86868B] mt-1">Enter Admin PIN to manage livestock, media, prices &amp; visitor bookings.</p>
-      <p class="text-[11px] text-emerald-400 mt-2 bg-emerald-500/10 py-1 px-3 rounded-full inline-block">Demo PIN: 1234</p>
+      <h3 class="text-xl font-semibold">Owner Authentication</h3>
+      <p class="text-xs text-[#86868B] mt-1">Restricted Farm Control Centre. Enter your Master Passcode to unlock.</p>
 
-      <form onsubmit="verifyAdminPin(event)" class="mt-5 space-y-3">
-        <input
-          id="adminPinInput"
-          type="password"
-          maxlength="6"
-          value="1234"
-          placeholder="••••"
-          class="w-full text-center tracking-[0.5em] text-lg font-semibold py-3 rounded-2xl bg-black border border-white/15 text-white focus:outline-none focus:border-[#0071E3]"
-        />
-        <div class="flex gap-2">
-          <button type="button" onclick="closeModal('adminPinModal')" class="flex-1 py-2.5 rounded-full bg-white/10 text-xs font-medium hover:bg-white/15">
+      <!-- Brute-Force Lockout Warning Banner -->
+      <div id="lockoutBanner" class="hidden mt-4 p-3 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs">
+        Too many failed attempts. Locked for <strong id="lockoutCountdown">60</strong>s.
+      </div>
+
+      <form onsubmit="verifyAdminPasscode(event)" class="mt-5 space-y-3">
+        <div class="relative">
+          <input
+            id="adminPasscodeInput"
+            type="password"
+            autocomplete="off"
+            placeholder="Master Passcode"
+            class="w-full text-center tracking-widest text-sm font-semibold py-3 px-4 rounded-2xl bg-black border border-white/15 text-white focus:outline-none focus:border-[#0071E3]"
+          />
+        </div>
+        <p id="passcodeErrorText" class="hidden text-[11px] text-rose-400"></p>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="cancelAdminGate()" class="flex-1 py-2.5 rounded-full bg-white/10 text-xs font-medium hover:bg-white/15">
             Cancel
           </button>
-          <button type="submit" class="flex-1 py-2.5 rounded-full bg-[#0071E3] text-xs font-medium hover:bg-[#0077ED]">
-            Unlock Dashboard
+          <button type="submit" id="adminUnlockBtn" class="flex-1 py-2.5 rounded-full bg-[#0071E3] text-xs font-medium hover:bg-[#0077ED] disabled:opacity-40 disabled:cursor-not-allowed">
+            Unlock
           </button>
         </div>
       </form>
@@ -690,20 +652,24 @@
       <div class="bg-[#1D1D1F] text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
           <div class="w-9 h-9 rounded-xl bg-[#0071E3] flex items-center justify-center">
-            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
           </div>
           <div>
-            <h3 class="text-base sm:text-lg font-semibold leading-none">Farm Control Centre</h3>
+            <div class="flex items-center gap-2">
+              <h3 class="text-base sm:text-lg font-semibold leading-none">Farm Control Centre</h3>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-medium">Auto-Lock Active (10m)</span>
+            </div>
             <p class="text-[11px] text-[#86868B] mt-1">Manage Livestock, Videos, Photos, Pricing &amp; Visitor Leads</p>
           </div>
         </div>
 
         <div class="flex items-center gap-2">
-          <button onclick="resetDemoData()" class="text-xs px-3.5 py-2 rounded-full bg-white/10 hover:bg-rose-500/80 text-white transition-colors">
+          <button onclick="resetDemoData()" class="text-xs px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
             Reset Demo Data
           </button>
-          <button onclick="closeModal('adminDashboardModal')" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white">
-            <i data-lucide="x" class="w-4 h-4"></i>
+          <button onclick="lockAndExitAdmin(true)" class="text-xs px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-500 text-white font-semibold flex items-center gap-1.5 transition-colors">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>Lock &amp; Exit</span>
           </button>
         </div>
       </div>
@@ -721,6 +687,10 @@
         </button>
         <button onclick="switchAdminTab('messages')" id="adminTab-messages" class="admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-[#F5F5F7] text-[#1D1D1F]">
           Direct Messages (<span id="countMessagesTab">0</span>)
+        </button>
+        <button onclick="switchAdminTab('security')" id="adminTab-security" class="admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-[#F5F5F7] text-[#1D1D1F] flex items-center gap-1.5">
+          <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+          <span>Security &amp; Stealth Access</span>
         </button>
       </div>
 
@@ -857,6 +827,76 @@
         <div id="adminPane-messages" class="hidden space-y-3">
           <h4 class="text-base font-semibold">Direct Inquiries from Visitors</h4>
           <div id="adminMessagesList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- TAB 5: SECURITY & STEALTH ACCESS SETTINGS -->
+        <div id="adminPane-security" class="hidden max-w-4xl mx-auto space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Update Passcode & Custom Hash -->
+            <div class="bg-white p-6 rounded-2xl border border-black/5 shadow-sm space-y-4">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-[#0071E3]/10 text-[#0071E3] flex items-center justify-center">
+                  <i data-lucide="key-round" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h4 class="text-sm font-semibold">Passcode &amp; Stealth Trigger</h4>
+                  <p class="text-[11px] text-[#6E6E73]">Customize your owner credentials</p>
+                </div>
+              </div>
+
+              <form onsubmit="saveSecuritySettings(event)" class="space-y-3.5 text-xs">
+                <div>
+                  <label class="block font-medium text-[#6E6E73] mb-1">New Master Passcode (min 6 chars) *</label>
+                  <input id="secNewPasscode" required minlength="6" type="text" placeholder="e.g., AureliaOwner#26" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] font-medium focus:outline-none focus:ring-2 focus:ring-[#0071E3]" />
+                </div>
+                <div>
+                  <label class="block font-medium text-[#6E6E73] mb-1">Secret URL Hash Keyword *</label>
+                  <div class="flex items-center rounded-xl bg-[#F5F5F7] px-3">
+                    <span class="text-[#86868B] font-mono">#</span>
+                    <input id="secCustomHash" required type="text" pattern="[a-zA-Z0-9_-]+" placeholder="admin" class="w-full py-2.5 px-1.5 bg-transparent font-mono focus:outline-none" />
+                  </div>
+                  <p class="text-[11px] text-[#86868B] mt-1">
+                    Access directly via <code class="text-[#1D1D1F] font-mono">yoursite.github.io/#<span id="previewHashLabel">admin</span></code> or <code class="text-[#1D1D1F] font-mono">?portal=owner</code>
+                  </p>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-full bg-[#1D1D1F] hover:bg-black text-white font-semibold transition-all">
+                  Update Security Credentials
+                </button>
+              </form>
+            </div>
+
+            <!-- Active Stealth Triggers & GitHub Static Security Note -->
+            <div class="space-y-4">
+              <div class="bg-white p-6 rounded-2xl border border-black/5 shadow-sm space-y-3 text-xs">
+                <h4 class="text-sm font-semibold">Active Stealth Entry Methods</h4>
+                <ul class="space-y-2 text-[#424245]">
+                  <li class="flex items-start gap-2">
+                    <span class="px-2 py-0.5 rounded bg-[#F5F5F7] font-mono text-[11px] shrink-0">Ctrl+Shift+A</span>
+                    <span>Desktop keyboard shortcut (or <strong>Cmd+Shift+A</strong> on Mac) anywhere on the site.</span>
+                  </li>
+                  <li class="flex items-start gap-2">
+                    <span class="px-2 py-0.5 rounded bg-[#F5F5F7] font-mono text-[11px] shrink-0">5x Logo Tap</span>
+                    <span>Tap the <strong>Aurelia Ridge</strong> logo in the top-left corner 5 times rapidly within 2 seconds on mobile.</span>
+                  </li>
+                  <li class="flex items-start gap-2">
+                    <span class="px-2 py-0.5 rounded bg-[#F5F5F7] font-mono text-[11px] shrink-0">#<span id="activeHashRule">admin</span></span>
+                    <span>Append your secret hash or <code>?portal=owner</code> to your GitHub Pages URL.</span>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- Honest Static Hosting Security Notice -->
+              <div class="bg-amber-500/10 border border-amber-500/25 p-5 rounded-2xl text-xs space-y-1.5">
+                <div class="flex items-center gap-2 font-semibold text-amber-900">
+                  <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                  <span>GitHub Pages Static Hosting Note</span>
+                </div>
+                <p class="text-amber-900/80 leading-relaxed">
+                  Because GitHub Pages hosts static client-side files (using browser <code>localStorage</code>), hiding the button + passcode + brute-force lockout protects against casual visitors. When you are ready for multi-device cloud syncing and bank-grade server authentication, you can connect this UI to a backend like <strong>Firebase Auth</strong> or <strong>Supabase</strong>.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1123,7 +1163,15 @@
       ITEMS: 'aurelia_farm_items_v1',
       BOOKINGS: 'aurelia_farm_bookings_v1',
       INTERESTS: 'aurelia_farm_interests_v1',
-      MESSAGES: 'aurelia_farm_messages_v1'
+      MESSAGES: 'aurelia_farm_messages_v1',
+      SECURITY: 'aurelia_farm_security_v1'
+    };
+
+    const DEFAULT_SECURITY = {
+      passcode: 'admin2026',
+      secretHash: 'admin',
+      failedAttempts: 0,
+      lockoutUntil: 0
     };
 
     let state = {
@@ -1131,6 +1179,8 @@
       bookings: [],
       interests: [],
       messages: [],
+      security: { ...DEFAULT_SECURITY },
+      isAdminAuthenticated: false,
       poultryFilter: 'all',
       activeSpecItem: null,
       activeInterestItem: null
@@ -1144,6 +1194,9 @@
         state.bookings = JSON.parse(localStorage.getItem(STORAGE_KEYS.BOOKINGS) || '[]');
         state.interests = JSON.parse(localStorage.getItem(STORAGE_KEYS.INTERESTS) || '[]');
         state.messages = JSON.parse(localStorage.getItem(STORAGE_KEYS.MESSAGES) || '[]');
+
+        const savedSec = JSON.parse(localStorage.getItem(STORAGE_KEYS.SECURITY) || 'null');
+        state.security = savedSec ? { ...DEFAULT_SECURITY, ...savedSec } : { ...DEFAULT_SECURITY };
 
         // Seed 1 sample booking & message if empty so Admin dashboard looks alive immediately
         if (state.bookings.length === 0) {
@@ -1181,6 +1234,7 @@
         localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(state.bookings));
         localStorage.setItem(STORAGE_KEYS.INTERESTS, JSON.stringify(state.interests));
         localStorage.setItem(STORAGE_KEYS.MESSAGES, JSON.stringify(state.messages));
+        localStorage.setItem(STORAGE_KEYS.SECURITY, JSON.stringify(state.security));
       } catch (e) {
         showToast('Storage limit reached (try smaller image URLs).');
       }
@@ -1344,39 +1398,34 @@
       const totalInterests = state.items.reduce((acc, item) => acc + (Number(item.interests) || 0), 0);
       document.getElementById('statTotalAnimals').textContent = animals.length;
       document.getElementById('statInterestCount').textContent = totalInterests;
-
-      const badge = document.getElementById('adminBadgeCount');
-      if (state.bookings.length > 0 || state.interests.length > 0) {
-        badge.classList.remove('hidden');
-      }
     }
 
     // ---------------------------------------------------------
-    // 4. DEEP-DIVE SPEC & VIDEO MODAL
+    // 4. SPEC MODAL & PHOTO/VIDEO MEDIA TOGGLE
     // ---------------------------------------------------------
     function openSpecModal(itemId) {
       const item = state.items.find((i) => i.id === itemId);
       if (!item) return;
       state.activeSpecItem = item;
 
-      document.getElementById('specCategoryBadge').textContent = item.category.toUpperCase();
+      document.getElementById('specCategoryBadge').textContent = item.category;
       document.getElementById('specTitle').textContent = item.name;
       document.getElementById('specBreed').textContent = item.breed;
       document.getElementById('specPrice').textContent = item.price;
-      document.getElementById('specStatus').textContent = item.status;
-      document.getElementById('specAge').textContent = item.age;
       document.getElementById('specWeight').textContent = item.weight;
+      document.getElementById('specAge').textContent = item.age;
       document.getElementById('specGender').textContent = item.gender;
-      document.getElementById('specInterests').textContent = `${item.interests || 0} visitors`;
-      document.getElementById('specDescription').textContent = item.description;
+      document.getElementById('specDesc').textContent = item.description;
 
-      // Video toggle visibility
-      const toggleWrap = document.getElementById('specMediaToggleWrap');
-      if (item.video && item.video.trim() !== '') {
-        toggleWrap.classList.remove('hidden');
+      const mediaToggle = document.getElementById('specMediaToggle');
+      if (item.video) {
+        mediaToggle.classList.remove('hidden');
+        mediaToggle.classList.add('flex');
       } else {
-        toggleWrap.classList.add('hidden');
+        mediaToggle.classList.add('hidden');
+        mediaToggle.classList.remove('flex');
       }
+
       switchSpecMedia('photo');
 
       document.getElementById('specInterestBtn').onclick = () => {
@@ -1389,6 +1438,231 @@
       };
 
       document.getElementById('specModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    // ---------------------------------------------------------
+    // 7. STEALTH ADMIN TRIGGERS, SECURITY LOCKOUT & CONTROL CENTRE
+    // ---------------------------------------------------------
+    let logoTapCount = 0;
+    let logoTapTimer = null;
+    let lockoutInterval = null;
+    let inactivityTimer = null;
+    const INACTIVITY_LIMIT_MS = 10 * 60 * 1000; // 10 minutes auto-lock
+
+    // Trigger A: 5 Rapid Taps on Top-Left Farm Logo within 2 seconds (Mobile-friendly stealth)
+    function handleLogoSecretTap(e) {
+      logoTapCount++;
+      clearTimeout(logoTapTimer);
+      if (logoTapCount >= 5) {
+        e.preventDefault();
+        logoTapCount = 0;
+        openAdminGate();
+        return;
+      }
+      logoTapTimer = setTimeout(() => {
+        logoTapCount = 0;
+      }, 2000);
+    }
+
+    // Trigger B: Keyboard Shortcut Ctrl + Shift + A (or Cmd + Shift + A)
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        if (state.isAdminAuthenticated) {
+          document.getElementById('adminDashboardModal').classList.remove('hidden');
+        } else {
+          openAdminGate();
+        }
+      }
+    });
+
+    // Trigger C: Secret URL Hash (#admin or custom hash) or Query Parameter (?portal=owner)
+    function checkStealthUrlTrigger() {
+      const currentHash = window.location.hash.replace('#', '').toLowerCase();
+      const targetHash = (state.security.secretHash || 'admin').toLowerCase();
+      const params = new URLSearchParams(window.location.search);
+
+      if (currentHash === targetHash || params.get('portal') === 'owner') {
+        if (state.isAdminAuthenticated) {
+          document.getElementById('adminDashboardModal').classList.remove('hidden');
+        } else {
+          openAdminGate();
+        }
+      }
+    }
+
+    window.addEventListener('hashchange', checkStealthUrlTrigger);
+
+    function openAdminGate() {
+      if (state.isAdminAuthenticated) {
+        document.getElementById('adminDashboardModal').classList.remove('hidden');
+        resetInactivityTimer();
+        return;
+      }
+      document.getElementById('adminPasscodeInput').value = '';
+      document.getElementById('passcodeErrorText').classList.add('hidden');
+      document.getElementById('adminPinModal').classList.remove('hidden');
+      checkLockoutState();
+      setTimeout(() => document.getElementById('adminPasscodeInput').focus(), 100);
+      lucide.createIcons();
+    }
+
+    function cancelAdminGate() {
+      closeModal('adminPinModal');
+      cleanAdminUrlArtifacts();
+    }
+
+    function cleanAdminUrlArtifacts() {
+      if (window.location.hash || window.location.search.includes('portal=owner')) {
+        history.replaceState(null, '', window.location.pathname);
+      }
+    }
+
+    function checkLockoutState() {
+      clearInterval(lockoutInterval);
+      const now = Date.now();
+      const banner = document.getElementById('lockoutBanner');
+      const input = document.getElementById('adminPasscodeInput');
+      const btn = document.getElementById('adminUnlockBtn');
+
+      if (state.security.lockoutUntil && now < state.security.lockoutUntil) {
+        banner.classList.remove('hidden');
+        input.disabled = true;
+        btn.disabled = true;
+
+        const updateCountdown = () => {
+          const remaining = Math.ceil((state.security.lockoutUntil - Date.now()) / 1000);
+          if (remaining <= 0) {
+            clearInterval(lockoutInterval);
+            state.security.lockoutUntil = 0;
+            state.security.failedAttempts = 0;
+            saveState();
+            banner.classList.add('hidden');
+            input.disabled = false;
+            btn.disabled = false;
+            input.focus();
+          } else {
+            document.getElementById('lockoutCountdown').textContent = remaining;
+          }
+        };
+        updateCountdown();
+        lockoutInterval = setInterval(updateCountdown, 1000);
+        return true;
+      } else {
+        banner.classList.add('hidden');
+        input.disabled = false;
+        btn.disabled = false;
+        return false;
+      }
+    }
+
+    function verifyAdminPasscode(e) {
+      e.preventDefault();
+      if (checkLockoutState()) return;
+
+      const entered = document.getElementById('adminPasscodeInput').value;
+      const errEl = document.getElementById('passcodeErrorText');
+
+      if (entered === state.security.passcode) {
+        state.security.failedAttempts = 0;
+        state.security.lockoutUntil = 0;
+        state.isAdminAuthenticated = true;
+        saveState();
+
+        errEl.classList.add('hidden');
+        closeModal('adminPinModal');
+        document.getElementById('adminDashboardModal').classList.remove('hidden');
+        populateSecurityForm();
+        renderAdminLists();
+        resetInactivityTimer();
+        lucide.createIcons();
+        showToast('Owner session unlocked.');
+      } else {
+        state.security.failedAttempts = (state.security.failedAttempts || 0) + 1;
+        const attemptsLeft = 3 - state.security.failedAttempts;
+
+        if (attemptsLeft <= 0) {
+          state.security.lockoutUntil = Date.now() + 60 * 1000;
+          saveState();
+          errEl.classList.add('hidden');
+          checkLockoutState();
+        } else {
+          saveState();
+          errEl.textContent = `Invalid passcode. ${attemptsLeft} attempt${attemptsLeft === 1 ? '' : 's'} remaining before 60s lockout.`;
+          errEl.classList.remove('hidden');
+        }
+        document.getElementById('adminPasscodeInput').value = '';
+      }
+    }
+
+    function resetInactivityTimer() {
+      clearTimeout(inactivityTimer);
+      if (!state.isAdminAuthenticated) return;
+      inactivityTimer = setTimeout(() => {
+        if (state.isAdminAuthenticated) {
+          lockAndExitAdmin(false);
+          showToast('Control Centre auto-locked due to 10 minutes of inactivity.');
+        }
+      }, INACTIVITY_LIMIT_MS);
+    }
+
+    ['click', 'keydown', 'mousemove', 'touchstart'].forEach((evt) => {
+      document.addEventListener(evt, () => {
+        if (state.isAdminAuthenticated) {
+          resetInactivityTimer();
+        }
+      });
+    });
+
+    function lockAndExitAdmin(manual = true) {
+      state.isAdminAuthenticated = false;
+      clearTimeout(inactivityTimer);
+      closeModal('adminDashboardModal');
+      closeModal('adminPinModal');
+      cleanAdminUrlArtifacts();
+      if (manual) {
+        showToast('Control Centre locked & session cleared.');
+      }
+    }
+
+    function populateSecurityForm() {
+      document.getElementById('secNewPasscode').value = state.security.passcode;
+      document.getElementById('secCustomHash').value = state.security.secretHash || 'admin';
+      document.getElementById('previewHashLabel').textContent = state.security.secretHash || 'admin';
+      document.getElementById('activeHashRule').textContent = state.security.secretHash || 'admin';
+    }
+
+    function saveSecuritySettings(e) {
+      e.preventDefault();
+      const newPass = document.getElementById('secNewPasscode').value.trim();
+      const newHash = document.getElementById('secCustomHash').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+
+      if (newPass.length < 6) {
+        showToast('Passcode must be at least 6 characters.');
+        return;
+      }
+      state.security.passcode = newPass;
+      state.security.secretHash = newHash || 'admin';
+      saveState();
+      populateSecurityForm();
+      showToast('Master Passcode & stealth hash updated!');
+    }
+
+    function switchAdminTab(tabName) {
+      ['inventory', 'bookings', 'interests', 'messages', 'security'].forEach((t) => {
+        document.getElementById(`adminPane-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`adminTab-${t}`);
+        btn.classList.remove('bg-[#1D1D1F]', 'text-white');
+        btn.classList.add('bg-[#F5F5F7]', 'text-[#1D1D1F]');
+      });
+      document.getElementById(`adminPane-${tabName}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`adminTab-${tabName}`);
+      activeBtn.classList.add('bg-[#1D1D1F]', 'text-white');
+      activeBtn.classList.remove('bg-[#F5F5F7]', 'text-[#1D1D1F]');
+      if (tabName === 'security') {
+        populateSecurityForm();
+      }
       lucide.createIcons();
     }
 
@@ -1622,38 +1896,8 @@
     }
 
     // ---------------------------------------------------------
-    // 7. ADMIN CONTROL CENTRE (CRUD + MEDIA UPLOAD + LEADS)
+    // 8. ADMIN MEDIA UPLOAD, CRUD & LEADS MANAGEMENT
     // ---------------------------------------------------------
-    function openAdminGate() {
-      document.getElementById('adminPinModal').classList.remove('hidden');
-    }
-
-    function verifyAdminPin(e) {
-      e.preventDefault();
-      const pin = document.getElementById('adminPinInput').value.trim();
-      if (pin === '1234') {
-        closeModal('adminPinModal');
-        document.getElementById('adminDashboardModal').classList.remove('hidden');
-        renderAdminLists();
-        lucide.createIcons();
-      } else {
-        showToast('Incorrect PIN. Use demo PIN: 1234');
-      }
-    }
-
-    function switchAdminTab(tabName) {
-      ['inventory', 'bookings', 'interests', 'messages'].forEach((t) => {
-        document.getElementById(`adminPane-${t}`).classList.add('hidden');
-        const btn = document.getElementById(`adminTab-${t}`);
-        btn.classList.remove('bg-[#1D1D1F]', 'text-white');
-        btn.classList.add('bg-[#F5F5F7]', 'text-[#1D1D1F]');
-      });
-      document.getElementById(`adminPane-${tabName}`).classList.remove('hidden');
-      const activeBtn = document.getElementById(`adminTab-${tabName}`);
-      activeBtn.classList.add('bg-[#1D1D1F]', 'text-white');
-      activeBtn.classList.remove('bg-[#F5F5F7]', 'text-[#1D1D1F]');
-    }
-
     function handleLocalImageUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1897,6 +2141,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
       renderAllSections();
+      checkStealthUrlTrigger();
     });
   </script>
 </body>
