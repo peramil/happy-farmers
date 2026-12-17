@@ -103,4 +103,960 @@
           <i data-lucide="shopping-bag" class="w-4 h-4 text-[#1d1d1f]"></i>
           <span id="cart-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#0071e3] text-white text-[10px] font-semibold flex items-center justify-center">0</span>
         </button>
-        <button id="btn-mobile-menu"
+        <button id="btn-mobile-menu" class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-black/5 transition cursor-pointer" aria-label="Menu">
+          <i data-lucide="menu" class="w-4 h-4 text-[#1d1d1f]"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-black/10 bg-white/95 backdrop-blur-xl px-5 py-4 space-y-2 max-h-[75vh] overflow-y-auto"></div>
+  </header>
+
+  <!-- Main View Container -->
+  <main id="app-main" class="flex-1 w-full"></main>
+
+  <!-- Apple-style Footer -->
+  <footer id="app-footer" class="bg-[#f5f5f7] text-[#6e6e73] text-[12px] border-t border-black/[0.08]"></footer>
+
+  <!-- Shopping Bag Drawer -->
+  <div id="cart-overlay" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex justify-end">
+    <div id="cart-drawer" class="w-full max-w-md bg-white h-full shadow-2xl flex flex-col">
+      <div class="px-6 py-4 border-b border-black/10 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shopping-bag" class="w-4 h-4 text-[#1d1d1f]"></i>
+          <h2 class="text-[17px] font-semibold text-[#1d1d1f]">Your Bag</h2>
+        </div>
+        <button id="btn-close-cart" aria-label="Close bag" class="w-8 h-8 rounded-full hover:bg-black/5 flex items-center justify-center cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="cart-items-list" class="flex-1 overflow-y-auto px-6 py-4 space-y-4"></div>
+      <div id="cart-footer" class="px-6 py-5 border-t border-black/10 bg-[#fbfbfd] space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Generic Modal Root -->
+  <div id="modal-root" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[3px] flex items-center justify-center p-4 overflow-y-auto"></div>
+
+  <!-- Toast Root -->
+  <div id="toast-root" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // Seed Media & Storage
+    // =========================================================================
+    const SEED_IMAGES = {
+      goats: "images/goats.jpg",
+      huskies: "images/huskies.jpg",
+      puppies: "images/puppies.jpg",
+      hens: "images/hens.jpg",
+      turkeys: "images/turkeys.jpg",
+      ducks: "images/ducks.jpg",
+      rabbits: "images/rabbits.jpg",
+      produce: "images/produce.jpg"
+    };
+
+    const STORAGE_KEY = "tatu_ridge_farm_state_v1";
+
+    function createSeedState() {
+      return {
+        settings: {
+          brandName: "Tatu Ridge",
+          ribbonText: "Same-day farm-fresh delivery across Tatu City, Kiambu & Nairobi.",
+          phone: "+254 712 345 678",
+          email: "hello@taturidgefarm.co.ke",
+          location: "Tatu City, Kiambu County, Kenya",
+          produceHeadline: "Farm Fresh Produce.",
+          produceTagline: "Creamy morning goat milk. Free-range hen, duck & turkey eggs.",
+          produceImage: SEED_IMAGES.produce
+        },
+        animals: [
+          {
+            id: "goats",
+            name: "Goats",
+            title: "Dairy Goats.",
+            category: "Livestock",
+            theme: "light",
+            bgColor: "#f5f5f7",
+            tagline: "Purely pasture-raised.",
+            description: "Our Alpine and Boer goats roam open highland pastures in Tatu City, fed on organic Napier grass, lucerne, and natural minerals. Known for exceptionally creamy, easy-to-digest milk and tender, lean chevon cuts.",
+            breed: "Alpine & Boer Cross",
+            careInfo: "Twice-daily hand-monitored milking, scheduled veterinary deworming and vaccination, spacious dry timber shelters, and unrestricted fresh water.",
+            origin: "Tatu Ridge Highland Paddock",
+            heroImage: SEED_IMAGES.goats,
+            gallery: [SEED_IMAGES.goats, SEED_IMAGES.produce],
+            featuredSlot: "hero-1",
+            inStock: true
+          },
+          {
+            id: "huskies",
+            name: "Huskies",
+            title: "Siberian Huskies.",
+            category: "Companion",
+            theme: "dark",
+            bgColor: "#0a0a0c",
+            tagline: "Born to stand out.",
+            description: "Socialized from day one in cool shaded runs with daily enrichment. Our Siberian Husky puppies are raised as loving family companions with striking ice-blue or amber eyes, dense coats, and balanced temperaments.",
+            breed: "Purebred Siberian Husky",
+            careInfo: "Dewormed, microchipped, and vaccinated against parvo, distemper, and rabies according to Kenya Veterinary Association schedules. Raised strictly as companion animals.",
+            origin: "Tatu Ridge Kennel Wing",
+            heroImage: SEED_IMAGES.huskies,
+            gallery: [SEED_IMAGES.huskies],
+            featuredSlot: "hero-2",
+            inStock: true
+          },
+          {
+            id: "puppies",
+            name: "Puppies",
+            title: "Farm Puppies.",
+            category: "Companion",
+            theme: "light",
+            bgColor: "#f4ede2",
+            tagline: "Ready to belong.",
+            description: "Playful, affectionate Golden Retriever and family companion puppies raised alongside people and gentle farm routines. Healthy, curious, and ready for homes across Kenya.",
+            breed: "Golden Retriever & Family Mix",
+            careInfo: "Complete starter vaccination card, puppy nutrition guide, early socialization, and vet health clearance before going home. Raised strictly as companion pets.",
+            origin: "Tatu Ridge Family Nursery",
+            heroImage: SEED_IMAGES.puppies,
+            gallery: [SEED_IMAGES.puppies],
+            featuredSlot: "hero-3",
+            inStock: true
+          },
+          {
+            id: "hens",
+            name: "Hens",
+            title: "Heritage Hens",
+            category: "Poultry",
+            theme: "light",
+            bgColor: "#ebeae6",
+            tagline: "Golden yolks. Free-range cuts.",
+            description: "Kienyeji and Rhode Island Red cross hens that forage naturally on insects, greens, and whole-grain mash—producing nutrient-dense eggs and deeply flavorful meat.",
+            breed: "Improved Kienyeji & RIR",
+            careInfo: "Cage-free daylight tractors, clean pine-shaving nesting boxes, natural probiotic water, and zero growth hormones.",
+            origin: "Orchard Coop Block A",
+            heroImage: SEED_IMAGES.hens,
+            gallery: [SEED_IMAGES.hens, SEED_IMAGES.produce],
+            featuredSlot: "grid",
+            inStock: true
+          },
+          {
+            id: "turkeys",
+            name: "Turkeys",
+            title: "Bronze Turkeys",
+            category: "Poultry",
+            theme: "dark",
+            bgColor: "#14181a",
+            tagline: "Rich flavor. Festive centerpiece.",
+            description: "Majestic Broad-Breasted Bronze turkeys raised slowly on spacious open greens. Ideal for breeding flocks, specialty speckled eggs, and unforgettable roast dinners.",
+            breed: "Broad-Breasted Bronze",
+            careInfo: "High-protein botanical starter feed, wide outdoor roosts, cool dry evening coops, and routine poultry wellness checks.",
+            origin: "Ridge Meadow Paddock",
+            heroImage: SEED_IMAGES.turkeys,
+            gallery: [SEED_IMAGES.turkeys, SEED_IMAGES.produce],
+            featuredSlot: "grid",
+            inStock: true
+          },
+          {
+            id: "ducks",
+            name: "Ducks",
+            title: "Pekin Ducks",
+            category: "Poultry",
+            theme: "light",
+            bgColor: "#d9e6ee",
+            tagline: "Plush feathers. Artisan eggs.",
+            description: "Clean, hardy white Pekin ducks with access to fresh splash ponds. Celebrated by bakers for their extra-large, velvety eggs and by chefs for succulent duck meat.",
+            breed: "White Pekin",
+            careInfo: "Daily pond water refreshes, dry deep-litter night housing, balanced waterfowl pellets, and calm flock handling.",
+            origin: "Pondside Run West",
+            heroImage: SEED_IMAGES.ducks,
+            gallery: [SEED_IMAGES.ducks, SEED_IMAGES.produce],
+            featuredSlot: "grid",
+            inStock: true
+          },
+          {
+            id: "rabbits",
+            name: "Rabbits",
+            title: "New Zealand Rabbits",
+            category: "Livestock",
+            theme: "light",
+            bgColor: "#efe9df",
+            tagline: "Lean, tender & gentle.",
+            description: "Quiet, thriving New Zealand White rabbits raised on fresh hay, leafy greens, and clean pellets. Available for breeding stock, gentle pets, or lean farm-fresh meat.",
+            breed: "New Zealand White",
+            careInfo: "Elevated ventilated timber hutches, daily fresh hay, clean nipple-water systems, and gentle handling from weaning.",
+            origin: "Shaded Hutch Pavilion",
+            heroImage: SEED_IMAGES.rabbits,
+            gallery: [SEED_IMAGES.rabbits],
+            featuredSlot: "grid",
+            inStock: true
+          }
+        ],
+        products: [
+          { id: "p-goat-live", animalId: "goats", name: "Breeding Dairy Goat (Doe)", category: "Live Animal", price: 18500, unit: "each", stock: "In Stock", description: "Healthy young Alpine-Boer cross doe, vaccinated and ready for breeding or milking.", image: SEED_IMAGES.goats },
+          { id: "p-goat-milk-1l", animalId: "goats", name: "Fresh Raw Goat Milk (1L)", category: "Milk & Dairy", price: 280, unit: "per litre", stock: "In Stock", description: "Chilled morning-milked goat milk bottled in reusable glass.", image: SEED_IMAGES.produce },
+          { id: "p-goat-milk-5l", animalId: "goats", name: "Family Goat Milk Pack (5L)", category: "Milk & Dairy", price: 1250, unit: "per 5 litres", stock: "In Stock", description: "Weekly chilled delivery pack, gently strained and farm fresh.", image: SEED_IMAGES.produce },
+          { id: "p-goat-meat-kg", animalId: "goats", name: "Fresh Goat Meat (Chevon)", category: "Meat", price: 950, unit: "per kg", stock: "In Stock", description: "Tender, pasture-raised goat meat cut to order (bones-in or boneless).", image: SEED_IMAGES.goats },
+          { id: "p-husky-pup", animalId: "huskies", name: "Siberian Husky Puppy (Blue Eyes)", category: "Live Animal", price: 45000, unit: "each", stock: "Low Stock", description: "8–12 week vaccinated puppy with health card and starter care kit.", image: SEED_IMAGES.huskies },
+          { id: "p-husky-adult", animalId: "huskies", name: "Siberian Husky Companion (Amber Eyes)", category: "Live Animal", price: 40000, unit: "each", stock: "In Stock", description: "Friendly, socialized young husky raised for loving active homes.", image: SEED_IMAGES.huskies },
+          { id: "p-puppy-gr", animalId: "puppies", name: "Golden Retriever Puppy", category: "Live Animal", price: 38000, unit: "each", stock: "In Stock", description: "Vaccinated, dewormed, vet-checked golden retriever companion puppy.", image: SEED_IMAGES.puppies },
+          { id: "p-puppy-fam", animalId: "puppies", name: "Farm Family Guard Puppy", category: "Live Animal", price: 12000, unit: "each", stock: "In Stock", description: "Loyal, alert, kid-friendly puppy socialized around livestock.", image: SEED_IMAGES.puppies },
+          { id: "p-hen-live", animalId: "hens", name: "Point-of-Lay Heritage Hen", category: "Live Animal", price: 1200, unit: "each", stock: "In Stock", description: "Vaccinated 4.5-month hen ready to start laying rich brown eggs.", image: SEED_IMAGES.hens },
+          { id: "p-hen-eggs", animalId: "hens", name: "Free-Range Hen Eggs (Tray of 30)", category: "Eggs", price: 600, unit: "per tray (30)", stock: "In Stock", description: "Deep orange yolks from grass-foraging Kienyeji cross hens.", image: SEED_IMAGES.produce },
+          { id: "p-hen-meat", animalId: "hens", name: "Whole Dressed Kienyeji Hen", category: "Meat", price: 1100, unit: "per bird (~1.6kg)", stock: "In Stock", description: "Clean, farm-dressed free-range chicken ready for roasting or stew.", image: SEED_IMAGES.hens },
+          { id: "p-turkey-live", animalId: "turkeys", name: "Live Bronze Turkey (Mature)", category: "Live Animal", price: 6500, unit: "each", stock: "In Stock", description: "Healthy mature bronze turkey for breeding or farm flocks.", image: SEED_IMAGES.turkeys },
+          { id: "p-turkey-eggs", animalId: "turkeys", name: "Speckled Turkey Eggs (Half Dozen)", category: "Eggs", price: 1200, unit: "per 6 eggs", stock: "Low Stock", description: "Large, rich, speckled cream turkey eggs great for baking or hatching.", image: SEED_IMAGES.produce },
+          { id: "p-turkey-meat", animalId: "turkeys", name: "Whole Dressed Turkey", category: "Meat", price: 1150, unit: "per kg", stock: "In Stock", description: "Slow-raised pasture turkey, cleaned and chilled for festive meals.", image: SEED_IMAGES.turkeys },
+          { id: "p-duck-live", animalId: "ducks", name: "Live White Pekin Duck", category: "Live Animal", price: 2400, unit: "each", stock: "In Stock", description: "Healthy pond-raised Pekin duck, ideal for eggs or breeding.", image: SEED_IMAGES.ducks },
+          { id: "p-duck-eggs", animalId: "ducks", name: "Fresh Duck Eggs (Dozen)", category: "Eggs", price: 850, unit: "per 12 eggs", stock: "In Stock", description: "Extra-large creamy duck eggs prized by pastry chefs and bakers.", image: SEED_IMAGES.produce },
+          { id: "p-duck-meat", animalId: "ducks", name: "Dressed Whole Duck", category: "Meat", price: 1400, unit: "per kg", stock: "In Stock", description: "Rich, succulent farm-raised Pekin duck meat.", image: SEED_IMAGES.ducks },
+          { id: "p-rabbit-live", animalId: "rabbits", name: "New Zealand White Rabbit", category: "Live Animal", price: 2200, unit: "each", stock: "In Stock", description: "Healthy weaned buck or doe for breeding or gentle home care.", image: SEED_IMAGES.rabbits },
+          { id: "p-rabbit-meat", animalId: "rabbits", name: "Fresh Rabbit Meat (Dressed)", category: "Meat", price: 1050, unit: "per kg", stock: "In Stock", description: "High-protein, lean, tender dressed rabbit meat.", image: SEED_IMAGES.rabbits }
+        ],
+        orders: [
+          {
+            id: "ORD-1042",
+            customerName: "Wanjiku Kamau",
+            phone: "+254 722 418 902",
+            email: "wanjiku.k@example.co.ke",
+            location: "Tatu City, Kijani Ridge",
+            date: "2026-12-16 09:40",
+            status: "Confirmed",
+            notes: "Please deliver chilled before 11:00 AM.",
+            items: [
+              { productId: "p-goat-milk-5l", name: "Family Goat Milk Pack (5L)", price: 1250, qty: 1 },
+              { productId: "p-hen-eggs", name: "Free-Range Hen Eggs (Tray of 30)", price: 600, qty: 2 }
+            ],
+            total: 2450
+          },
+          {
+            id: "ORD-1041",
+            customerName: "David Ochieng",
+            phone: "+254 733 881 204",
+            email: "d.ochieng@example.co.ke",
+            location: "Runda Estate, Nairobi",
+            date: "2026-12-15 14:15",
+            status: "Delivered",
+            notes: "Cut goat meat into stew cubes.",
+            items: [
+              { productId: "p-goat-meat-kg", name: "Fresh Goat Meat (Chevon)", price: 950, qty: 3 },
+              { productId: "p-turkey-meat", name: "Whole Dressed Turkey", price: 1150, qty: 4 }
+            ],
+            total: 7450
+          },
+          {
+            id: "ORD-1040",
+            customerName: "Amina Hassan",
+            phone: "+254 701 554 321",
+            email: "amina.h@example.co.ke",
+            location: "Ruiru, Kiambu",
+            date: "2026-12-14 16:50",
+            status: "Pending",
+            notes: "Interested in picking up on Saturday morning.",
+            items: [
+              { productId: "p-duck-eggs", name: "Fresh Duck Eggs (Dozen)", price: 850, qty: 2 },
+              { productId: "p-rabbit-meat", name: "Fresh Rabbit Meat (Dressed)", price: 1050, qty: 2 }
+            ],
+            total: 3800
+          }
+        ],
+        enquiries: [
+          {
+            id: "ENQ-305",
+            name: "Brian Mwangi",
+            email: "brian.mwangi@example.co.ke",
+            phone: "+254 718 902 114",
+            animalId: "huskies",
+            subject: "Siberian Husky puppy availability",
+            message: "Hi Tatu Ridge team, do you have a blue-eyed male Siberian Husky puppy ready for adoption before Christmas? Would love to schedule a farm visit.",
+            date: "2026-12-16 11:20",
+            status: "New",
+            adminReply: ""
+          },
+          {
+            id: "ENQ-304",
+            name: "Faith Njeri",
+            email: "faith.n@example.co.ke",
+            phone: "+254 720 331 098",
+            animalId: "goats",
+            subject: "Weekly goat milk subscription",
+            message: "We live in Tatu City near Crawford International. Can we set up a recurring delivery of 3 litres of fresh goat milk every Monday and Thursday?",
+            date: "2026-12-15 08:30",
+            status: "In Progress",
+            adminReply: "Confirmed Monday/Thursday route availability; waiting on preferred drop-off gate."
+          },
+          {
+            id: "ENQ-303",
+            name: "Samuel Kiprotich",
+            email: "s.kiprotich@example.co.ke",
+            phone: "+254 790 612 440",
+            animalId: "turkeys",
+            subject: "Bulk holiday turkey order",
+            message: "Looking to pre-order 5 dressed bronze turkeys (4–5kg each) for a family gathering on 24th December.",
+            date: "2026-12-14 10:05",
+            status: "Resolved",
+            adminReply: "Reserved 5 birds in cold storage; confirmation sent."
+          }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.animals) && Array.isArray(parsed.products)) {
+            return parsed;
+          }
+        }
+      } catch (e) { /* ignore storage errors */ }
+      return createSeedState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast("Storage limit reached — large images may not persist after reload.", "warning");
+      }
+    }
+
+    let state = loadState();
+    let cart = [];
+    let currentView = { name: "home", animalId: null, productFilter: "All", productSearch: "", adminTab: "overview" };
+
+    // =========================================================================
+    // Helpers
+    // =========================================================================
+    const fmtKES = (n) => "KES " + Number(n || 0).toLocaleString("en-KE");
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const uid = (prefix) => prefix + "-" + Math.random().toString(36).slice(2, 7).toUpperCase();
+    const getAnimal = (id) => state.animals.find((a) => a.id === id);
+    const getProduct = (id) => state.products.find((p) => p.id === id);
+    const nowStamp = () => new Date().toISOString().slice(0, 16).replace("T", " ");
+    const isCompanion = (animal) => animal && animal.category === "Companion";
+
+    function imgFallbackAttr() {
+      return `onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="100%" height="100%" fill="#e5e5ea"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#6e6e73" font-family="sans-serif" font-size="22">Tatu Ridge Farm</text></svg>')}'"`;
+    }
+
+    function showToast(msg, type = "info") {
+      const root = document.getElementById("toast-root");
+      const el = document.createElement("div");
+      const bg = type === "error" ? "bg-red-600 text-white" : type === "warning" ? "bg-amber-500 text-white" : "bg-[#1d1d1f] text-white";
+      const icon = type === "error" ? "alert-circle" : type === "warning" ? "alert-triangle" : "check-circle-2";
+      el.className = `toast-enter pointer-events-auto px-4 py-2.5 rounded-full shadow-lg text-[13px] font-medium flex items-center gap-2 ${bg}`;
+      el.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 shrink-0"></i><span>${esc(msg)}</span>`;
+      root.appendChild(el);
+      refreshIcons();
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.25s ease";
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function refreshIcons() {
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal() {
+      const root = document.getElementById("modal-root");
+      root.classList.add("hidden");
+      root.innerHTML = "";
+    }
+
+    function openModal(html, maxWidthClass = "max-w-xl") {
+      const root = document.getElementById("modal-root");
+      root.innerHTML = `
+        <div class="w-full ${maxWidthClass} bg-white rounded-3xl shadow-2xl border border-black/10 overflow-hidden my-auto max-h-[90vh] flex flex-col fade-in" data-modal-card>
+          ${html}
+        </div>`;
+      root.classList.remove("hidden");
+      root.onclick = (e) => { if (e.target === root) closeModal(); };
+      refreshIcons();
+    }
+
+    function navigate(viewPatch) {
+      currentView = { ...currentView, ...viewPatch };
+      document.getElementById("mobile-menu").classList.add("hidden");
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // =========================================================================
+    // Navigation & Footer
+    // =========================================================================
+    function renderChrome() {
+      document.getElementById("header-brand-name").textContent = state.settings.brandName;
+
+      const desktopNav = document.getElementById("desktop-nav");
+      const animalLinks = state.animals.slice(0, 8).map((a) => `
+        <button data-nav-animal="${esc(a.id)}" class="whitespace-nowrap hover:text-[#1d1d1f] transition cursor-pointer ${currentView.name === "animal" && currentView.animalId === a.id ? "text-[#0071e3] font-medium" : ""}">
+          ${esc(a.name)}
+        </button>
+      `).join("");
+
+      desktopNav.innerHTML = `
+        <button data-nav="home" class="whitespace-nowrap hover:text-[#1d1d1f] transition cursor-pointer ${currentView.name === "home" ? "text-[#0071e3] font-medium" : ""}">Home</button>
+        ${animalLinks}
+        <button data-nav="shop" class="whitespace-nowrap hover:text-[#1d1d1f] transition cursor-pointer ${currentView.name === "shop" ? "text-[#0071e3] font-medium" : ""}">Shop</button>
+      `;
+
+      const mobileMenu = document.getElementById("mobile-menu");
+      mobileMenu.innerHTML = `
+        <button data-nav="home" class="block w-full text-left py-2 text-[15px] font-medium text-[#1d1d1f] border-b border-black/5">Home</button>
+        <button data-nav="shop" class="block w-full text-left py-2 text-[15px] font-medium text-[#1d1d1f] border-b border-black/5">Shop All Produce</button>
+        ${state.animals.map((a) => `
+          <button data-nav-animal="${esc(a.id)}" class="block w-full text-left py-2 text-[15px] text-[#1d1d1f]/85 border-b border-black/5">${esc(a.name)}</button>
+        `).join("")}
+        <button id="mobile-enquire-btn" class="block w-full text-left py-2 text-[15px] font-medium text-[#0071e3]">Enquire / Visit Farm</button>
+      `;
+
+      const badge = document.getElementById("cart-badge");
+      const count = cart.reduce((s, item) => s + item.qty, 0);
+      if (count > 0) {
+        badge.textContent = count;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+
+      document.getElementById("app-footer").innerHTML = `
+        <div class="max-w-[1200px] mx-auto px-5 py-10 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/10 pb-6">
+            <div>
+              <div class="text-[#1d1d1f] font-semibold text-sm">${esc(state.settings.brandName)} Farm</div>
+              <div class="mt-1">${esc(state.settings.location)}</div>
+            </div>
+            <div class="flex flex-wrap gap-4">
+              <span>${esc(state.settings.phone)}</span>
+              <span>${esc(state.settings.email)}</span>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]">
+            <span>© 2026 ${esc(state.settings.brandName)} Farm. All rights reserved.</span>
+            <div class="flex gap-4">
+              <button data-nav="shop" class="hover:text-[#1d1d1f] cursor-pointer">Shop</button>
+              <button data-nav="admin" class="hover:text-[#1d1d1f] cursor-pointer">Admin Portal</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Bind nav links
+      document.querySelectorAll("[data-nav]").forEach((btn) => {
+        btn.onclick = () => navigate({ name: btn.getAttribute("data-nav") });
+      });
+      document.querySelectorAll("[data-nav-animal]").forEach((btn) => {
+        btn.onclick = () => navigate({ name: "animal", animalId: btn.getAttribute("data-nav-animal") });
+      });
+      const mobEnq = document.getElementById("mobile-enquire-btn");
+      if (mobEnq) mobEnq.onclick = () => openEnquiryModal();
+    }
+
+    // =========================================================================
+    // Views
+    // =========================================================================
+    function renderHome() {
+      const heroes = ["hero-1", "hero-2", "hero-3"].map((slot) => state.animals.find((a) => a.featuredSlot === slot)).filter(Boolean);
+      const gridAnimals = state.animals.filter((a) => !heroes.includes(a));
+
+      const heroHtml = heroes.map((a) => {
+        const isDark = a.theme === "dark";
+        const textCls = isDark ? "text-white" : "text-[#1d1d1f]";
+        const subCls = isDark ? "text-white/80" : "text-[#6e6e73]";
+        const outlineCls = isDark ? "hero-pill-outline-light" : "hero-pill-outline-dark";
+        return `
+          <section class="w-full relative overflow-hidden" style="background:${esc(a.bgColor)}">
+            <div class="max-w-[1200px] mx-auto px-5 pt-16 pb-10 text-center flex flex-col items-center">
+              <span class="text-[12px] font-semibold uppercase tracking-widest ${subCls}">${esc(a.category)}</span>
+              <h1 class="mt-2 text-4xl sm:text-6xl font-semibold tracking-tight ${textCls}">${esc(a.title)}</h1>
+              <p class="mt-3 text-lg sm:text-2xl font-normal ${subCls} max-w-2xl">${esc(a.tagline)}</p>
+              <div class="mt-6 flex flex-wrap justify-center gap-3">
+                <button data-view-animal="${esc(a.id)}" class="hero-pill-primary px-6 py-2.5 rounded-full text-sm font-medium cursor-pointer">Learn more</button>
+                <button data-shop-animal="${esc(a.id)}" class="${outlineCls} px-6 py-2.5 rounded-full text-sm font-medium cursor-pointer">${isCompanion(a) ? "View Companions" : "Shop"}</button>
+              </div>
+              <div class="mt-10 w-full max-w-4xl rounded-3xl overflow-hidden shadow-lg aspect-[16/9] bg-black/5">
+                <img src="${esc(a.heroImage)}" alt="${esc(a.title)}" ${imgFallbackAttr()} class="w-full h-full object-cover" />
+              </div>
+            </div>
+          </section>
+        `;
+      }).join("");
+
+      const gridHtml = gridAnimals.map((a) => {
+        const isDark = a.theme === "dark";
+        const textCls = isDark ? "text-white" : "text-[#1d1d1f]";
+        const subCls = isDark ? "text-white/75" : "text-[#6e6e73]";
+        const outlineCls = isDark ? "hero-pill-outline-light" : "hero-pill-outline-dark";
+        return `
+          <article class="rounded-none md:rounded-3xl overflow-hidden flex flex-col items-center text-center pt-12 px-6 pb-6" style="background:${esc(a.bgColor)}">
+            <h2 class="text-3xl font-semibold tracking-tight ${textCls}">${esc(a.title)}</h2>
+            <p class="mt-1.5 text-base ${subCls}">${esc(a.tagline)}</p>
+            <div class="mt-5 flex gap-3">
+              <button data-view-animal="${esc(a.id)}" class="hero-pill-primary px-5 py-2 rounded-full text-[13px] font-medium cursor-pointer">Learn more</button>
+              <button data-shop-animal="${esc(a.id)}" class="${outlineCls} px-5 py-2 rounded-full text-[13px] font-medium cursor-pointer">Buy</button>
+            </div>
+            <div class="mt-8 w-full aspect-[4/3] rounded-2xl overflow-hidden bg-black/5">
+              <img src="${esc(a.heroImage)}" alt="${esc(a.title)}" ${imgFallbackAttr()} class="w-full h-full object-cover" />
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      return `
+        <div class="fade-in">
+          <div class="w-full bg-[#f5f5f7] text-[#1d1d1f] text-[12px] text-center py-2.5 px-4 border-b border-black/5">
+            ${esc(state.settings.ribbonText)}
+            <button data-nav="shop" class="ml-1.5 text-[#0071e3] hover:underline font-medium cursor-pointer">Shop now ›</button>
+          </div>
+          ${heroHtml}
+          <section class="max-w-[1400px] mx-auto px-0 md:px-4 py-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${gridHtml}
+          </section>
+          <section class="w-full bg-[#f5f5f7] py-16 px-5 mt-4">
+            <div class="max-w-[1200px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+              <div>
+                <h2 class="text-3xl sm:text-5xl font-semibold tracking-tight text-[#1d1d1f]">${esc(state.settings.produceHeadline)}</h2>
+                <p class="mt-3 text-lg text-[#6e6e73]">${esc(state.settings.produceTagline)}</p>
+                <div class="mt-6 flex gap-3">
+                  <button data-nav="shop" class="hero-pill-primary px-6 py-2.5 rounded-full text-sm font-medium cursor-pointer">Browse Shop</button>
+                  <button id="home-enquire-btn" class="hero-pill-outline-dark px-6 py-2.5 rounded-full text-sm font-medium cursor-pointer">Ask a Question</button>
+                </div>
+              </div>
+              <div class="rounded-3xl overflow-hidden shadow-md aspect-[16/10] bg-black/5">
+                <img src="${esc(state.settings.produceImage)}" alt="Farm Produce" ${imgFallbackAttr()} class="w-full h-full object-cover" />
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderAnimalPage() {
+      const a = getAnimal(currentView.animalId) || state.animals[0];
+      if (!a) return renderHome();
+      const products = state.products.filter((p) => p.animalId === a.id);
+
+      return `
+        <div class="fade-in">
+          <section class="w-full py-14 px-5" style="background:${esc(a.bgColor)}">
+            <div class="max-w-[1100px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+              <div class="${a.theme === "dark" ? "text-white" : "text-[#1d1d1f]"}">
+                <button data-nav="home" class="text-[13px] opacity-70 hover:opacity-100 inline-flex items-center gap-1 mb-4 cursor-pointer">
+                  <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Farm
+                </button>
+                <div class="text-[12px] uppercase tracking-widest opacity-75 font-semibold">${esc(a.category)} • ${esc(a.breed)}</div>
+                <h1 class="mt-2 text-4xl sm:text-5xl font-semibold tracking-tight">${esc(a.title)}</h1>
+                <p class="mt-4 text-base sm:text-lg opacity-85 leading-relaxed">${esc(a.description)}</p>
+                <div class="mt-6 flex flex-wrap gap-3">
+                  <button id="animal-enquire-btn" data-animal-id="${esc(a.id)}" class="hero-pill-primary px-6 py-2.5 rounded-full text-sm font-medium cursor-pointer">Enquire about ${esc(a.name)}</button>
+                </div>
+              </div>
+              <div class="rounded-3xl overflow-hidden shadow-xl aspect-[4/3] bg-black/5">
+                <img src="${esc(a.heroImage)}" alt="${esc(a.title)}" ${imgFallbackAttr()} class="w-full h-full object-cover" />
+              </div>
+            </div>
+          </section>
+
+          <section class="max-w-[1100px] mx-auto px-5 py-12 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-[#f5f5f7] rounded-3xl p-6">
+              <h3 class="text-lg font-semibold text-[#1d1d1f]">Care & Standards</h3>
+              <p class="mt-2 text-sm text-[#6e6e73] leading-relaxed">${esc(a.careInfo)}</p>
+            </div>
+            <div class="bg-[#f5f5f7] rounded-3xl p-6">
+              <h3 class="text-lg font-semibold text-[#1d1d1f]">Origin & Location</h3>
+              <p class="mt-2 text-sm text-[#6e6e73] leading-relaxed">${esc(a.origin)} — ${esc(state.settings.location)}</p>
+            </div>
+          </section>
+
+          <section class="max-w-[1100px] mx-auto px-5 pb-16">
+            <h2 class="text-2xl font-semibold text-[#1d1d1f] mb-6">Available from ${esc(a.name)}</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              ${products.map((p) => renderProductCard(p)).join("") || `<p class="text-[#6e6e73] text-sm">No listings currently available.</p>`}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderProductCard(p) {
+      const stockColor = p.stock === "Low Stock" ? "text-amber-700 bg-amber-100" : p.stock === "Out of Stock" ? "text-red-700 bg-red-100" : "text-emerald-700 bg-emerald-100";
+      return `
+        <div class="bg-white border border-black/[0.08] rounded-3xl overflow-hidden flex flex-col hover:shadow-md transition">
+          <div class="aspect-[4/3] bg-[#f5f5f7] overflow-hidden">
+            <img src="${esc(p.image)}" alt="${esc(p.name)}" ${imgFallbackAttr()} class="w-full h-full object-cover" />
+          </div>
+          <div class="p-5 flex-1 flex flex-col">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-medium">
+              <span class="text-[#6e6e73]">${esc(p.category)}</span>
+              <span class="px-2 py-0.5 rounded-full ${stockColor}">${esc(p.stock)}</span>
+            </div>
+            <h3 class="mt-2 text-[16px] font-semibold text-[#1d1d1f]">${esc(p.name)}</h3>
+            <p class="mt-1 text-[13px] text-[#6e6e73] flex-1">${esc(p.description)}</p>
+            <div class="mt-4 flex items-center justify-between gap-2 pt-3 border-t border-black/5">
+              <div>
+                <div class="text-[15px] font-semibold text-[#1d1d1f]">${fmtKES(p.price)}</div>
+                <div class="text-[11px] text-[#6e6e73]">${esc(p.unit)}</div>
+              </div>
+              <button data-add-cart="${esc(p.id)}" class="hero-pill-primary px-4 py-2 rounded-full text-[12px] font-medium cursor-pointer" ${p.stock === "Out of Stock" ? "disabled" : ""}>Add to Bag</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderShop() {
+      const categories = ["All", "Live Animal", "Milk & Dairy", "Eggs", "Meat"];
+      const search = (currentView.productSearch || "").toLowerCase();
+      const filtered = state.products.filter((p) => {
+        const catOk = currentView.productFilter === "All" || p.category === currentView.productFilter || p.animalId === currentView.productFilter;
+        const searchOk = !search || p.name.toLowerCase().includes(search) || p.description.toLowerCase().includes(search);
+        return catOk && searchOk;
+      });
+
+      return `
+        <div class="max-w-[1200px] mx-auto px-5 py-12 fade-in">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+              <h1 class="text-4xl font-semibold tracking-tight text-[#1d1d1f]">Farm Shop</h1>
+              <p class="mt-1 text-[#6e6e73]">Freshly harvested produce, live livestock & companion puppies.</p>
+            </div>
+            <input id="shop-search" type="search" value="${esc(currentView.productSearch)}" placeholder="Search products..." class="w-full md:w-72 px-4 py-2.5 rounded-full border border-black/15 text-sm focus:outline-none focus:border-[#0071e3]" />
+          </div>
+          <div class="flex flex-wrap gap-2 mb-8">
+            ${categories.map((c) => `
+              <button data-filter-cat="${esc(c)}" class="px-4 py-1.5 rounded-full text-[13px] font-medium cursor-pointer transition ${currentView.productFilter === c ? "bg-[#1d1d1f] text-white" : "bg-[#f5f5f7] text-[#1d1d1f] hover:bg-black/10"}">${esc(c)}</button>
+            `).join("")}
+            ${currentView.productFilter && !categories.includes(currentView.productFilter) ? `<button data-filter-cat="All" class="px-4 py-1.5 rounded-full text-[13px] font-medium bg-[#0071e3] text-white cursor-pointer">Clear filter (${esc(currentView.productFilter)}) ×</button>` : ""}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            ${filtered.map((p) => renderProductCard(p)).join("") || `<p class="text-[#6e6e73] col-span-full py-12 text-center">No matching products found.</p>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdmin() {
+      const tabs = [
+        { id: "overview", label: "Overview" },
+        { id: "orders", label: `Orders (${state.orders.length})` },
+        { id: "enquiries", label: `Enquiries (${state.enquiries.length})` },
+        { id: "settings", label: "Settings" }
+      ];
+      const totalRev = state.orders.reduce((s, o) => s + Number(o.total || 0), 0);
+
+      let body = "";
+      if (currentView.adminTab === "overview") {
+        body = `
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="bg-[#f5f5f7] rounded-3xl p-5"><div class="text-xs text-[#6e6e73]">Total Orders</div><div class="text-2xl font-semibold mt-1">${state.orders.length}</div></div>
+            <div class="bg-[#f5f5f7] rounded-3xl p-5"><div class="text-xs text-[#6e6e73]">Revenue</div><div class="text-2xl font-semibold mt-1">${fmtKES(totalRev)}</div></div>
+            <div class="bg-[#f5f5f7] rounded-3xl p-5"><div class="text-xs text-[#6e6e73]">Enquiries</div><div class="text-2xl font-semibold mt-1">${state.enquiries.length}</div></div>
+            <div class="bg-[#f5f5f7] rounded-3xl p-5"><div class="text-xs text-[#6e6e73]">Listings</div><div class="text-2xl font-semibold mt-1">${state.products.length}</div></div>
+          </div>
+          <p class="text-sm text-[#6e6e73]">Note: Changes here save to your browser's localStorage for this prototype.</p>
+        `;
+      } else if (currentView.adminTab === "orders") {
+        body = `
+          <div class="space-y-4">
+            ${state.orders.map((o) => `
+              <div class="border border-black/10 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <div class="font-semibold text-[#1d1d1f]">${esc(o.id)} — ${esc(o.customerName)}</div>
+                  <div class="text-xs text-[#6e6e73] mt-0.5">${esc(o.location)} • ${esc(o.phone)} • ${esc(o.date)}</div>
+                  <div class="text-xs text-[#6e6e73] mt-2">${o.items.map((i) => `${i.qty}× ${esc(i.name)}`).join(", ")}</div>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                  <span class="font-semibold text-sm">${fmtKES(o.total)}</span>
+                  <select data-order-status="${esc(o.id)}" class="px-3 py-1.5 rounded-full border border-black/15 text-xs bg-white">
+                    ${["Pending", "Confirmed", "Delivered"].map((st) => `<option ${o.status === st ? "selected" : ""}>${st}</option>`).join("")}
+                  </select>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else if (currentView.adminTab === "enquiries") {
+        body = `
+          <div class="space-y-4">
+            ${state.enquiries.map((eq) => `
+              <div class="border border-black/10 rounded-2xl p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="font-semibold text-[#1d1d1f]">${esc(eq.subject)}</div>
+                  <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#f5f5f7] font-medium">${esc(eq.status)}</span>
+                </div>
+                <div class="text-xs text-[#6e6e73] mt-1">${esc(eq.name)} • ${esc(eq.email)} • ${esc(eq.date)}</div>
+                <p class="text-sm text-[#1d1d1f]/85 mt-3">${esc(eq.message)}</p>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else {
+        body = `
+          <form id="admin-settings-form" class="max-w-lg space-y-4">
+            <div><label class="block text-xs font-medium mb-1">Brand Name</label><input name="brandName" value="${esc(state.settings.brandName)}" class="w-full px-4 py-2 rounded-xl border border-black/15 text-sm" /></div>
+            <div><label class="block text-xs font-medium mb-1">Ribbon Text</label><input name="ribbonText" value="${esc(state.settings.ribbonText)}" class="w-full px-4 py-2 rounded-xl border border-black/15 text-sm" /></div>
+            <div><label class="block text-xs font-medium mb-1">Phone</label><input name="phone" value="${esc(state.settings.phone)}" class="w-full px-4 py-2 rounded-xl border border-black/15 text-sm" /></div>
+            <div><label class="block text-xs font-medium mb-1">Email</label><input name="email" value="${esc(state.settings.email)}" class="w-full px-4 py-2 rounded-xl border border-black/15 text-sm" /></div>
+            <button type="submit" class="hero-pill-primary px-6 py-2.5 rounded-full text-sm font-medium cursor-pointer">Save Settings</button>
+          </form>
+        `;
+      }
+
+      return `
+        <div class="max-w-[1100px] mx-auto px-5 py-12 fade-in">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <h1 class="text-3xl font-semibold text-[#1d1d1f]">Admin Control Center</h1>
+            <button id="admin-reset-btn" class="text-xs text-red-600 hover:underline cursor-pointer">Reset demo data</button>
+          </div>
+          <div class="flex flex-wrap gap-2 mb-8 border-b border-black/10 pb-3">
+            ${tabs.map((t) => `
+              <button data-admin-tab="${t.id}" class="px-4 py-1.5 rounded-full text-sm font-medium cursor-pointer ${currentView.adminTab === t.id ? "bg-[#1d1d1f] text-white" : "text-[#6e6e73] hover:bg-black/5"}">${t.label}</button>
+            `).join("")}
+          </div>
+          ${body}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // Cart & Modals
+    // =========================================================================
+    function addToCart(productId) {
+      const p = getProduct(productId);
+      if (!p) return;
+      const existing = cart.find((i) => i.productId === productId);
+      if (existing) existing.qty += 1;
+      else cart.push({ productId: p.id, name: p.name, price: p.price, qty: 1 });
+      renderChrome();
+      renderCart();
+      showToast(`Added ${p.name} to bag`);
+    }
+
+    function renderCart() {
+      const list = document.getElementById("cart-items-list");
+      const footer = document.getElementById("cart-footer");
+      if (cart.length === 0) {
+        list.innerHTML = `<div class="text-center py-16 text-[#6e6e73] text-sm">Your bag is empty.</div>`;
+        footer.innerHTML = "";
+        return;
+      }
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      list.innerHTML = cart.map((i) => `
+        <div class="flex items-center justify-between gap-3 border-b border-black/5 pb-3">
+          <div>
+            <div class="text-sm font-medium text-[#1d1d1f]">${esc(i.name)}</div>
+            <div class="text-xs text-[#6e6e73]">${fmtKES(i.price)} × ${i.qty}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button data-cart-dec="${esc(i.productId)}" class="w-7 h-7 rounded-full bg-black/5 hover:bg-black/10 text-sm cursor-pointer">−</button>
+            <span class="text-sm w-4 text-center">${i.qty}</span>
+            <button data-cart-inc="${esc(i.productId)}" class="w-7 h-7 rounded-full bg-black/5 hover:bg-black/10 text-sm cursor-pointer">+</button>
+          </div>
+        </div>
+      `).join("");
+
+      footer.innerHTML = `
+        <div class="flex items-center justify-between text-base font-semibold">
+          <span>Total</span><span>${fmtKES(total)}</span>
+        </div>
+        <button id="btn-checkout" class="w-full hero-pill-primary py-3 rounded-full text-sm font-medium cursor-pointer">Place Order</button>
+      `;
+
+      list.querySelectorAll("[data-cart-inc]").forEach((b) => {
+        b.onclick = () => {
+          const item = cart.find((i) => i.productId === b.getAttribute("data-cart-inc"));
+          if (item) item.qty += 1;
+          renderChrome(); renderCart();
+        };
+      });
+      list.querySelectorAll("[data-cart-dec]").forEach((b) => {
+        b.onclick = () => {
+          const id = b.getAttribute("data-cart-dec");
+          const item = cart.find((i) => i.productId === id);
+          if (item) {
+            item.qty -= 1;
+            if (item.qty <= 0) cart = cart.filter((i) => i.productId !== id);
+          }
+          renderChrome(); renderCart();
+        };
+      });
+      document.getElementById("btn-checkout").onclick = () => {
+        document.getElementById("cart-overlay").classList.add("hidden");
+        openCheckoutModal(total);
+      };
+    }
+
+    function openCheckoutModal(total) {
+      openModal(`
+        <div class="p-6">
+          <h3 class="text-xl font-semibold mb-1">Complete Your Order</h3>
+          <p class="text-xs text-[#6e6e73] mb-4">Total: <strong>${fmtKES(total)}</strong></p>
+          <form id="checkout-form" class="space-y-3">
+            <input name="customerName" required placeholder="Full Name" class="w-full px-4 py-2.5 rounded-xl border border-black/15 text-sm" />
+            <input name="phone" required placeholder="Phone (+254...)" class="w-full px-4 py-2.5 rounded-xl border border-black/15 text-sm" />
+            <input name="email" type="email" required placeholder="Email" class="w-full px-4 py-2.5 rounded-xl border border-black/15 text-sm" />
+            <input name="location" required placeholder="Delivery Location" class="w-full px-4 py-2.5 rounded-xl border border-black/15 text-sm" />
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" id="modal-cancel" class="px-4 py-2 rounded-full text-sm bg-black/5 cursor-pointer">Cancel</button>
+              <button type="submit" class="hero-pill-primary px-5 py-2 rounded-full text-sm font-medium cursor-pointer">Confirm Order</button>
+            </div>
+          </form>
+        </div>
+      `);
+      document.getElementById("modal-cancel").onclick = closeModal;
+      document.getElementById("checkout-form").onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        state.orders.unshift({
+          id: uid("ORD"),
+          customerName: fd.get("customerName"),
+          phone: fd.get("phone"),
+          email: fd.get("email"),
+          location: fd.get("location"),
+          date: nowStamp(),
+          status: "Pending",
+          items: [...cart],
+          total
+        });
+        cart = [];
+        saveState();
+        closeModal();
+        renderChrome();
+        showToast("Order placed successfully!");
+      };
+    }
+
+    function openEnquiryModal(defaultAnimalId = "") {
+      openModal(`
+        <div class="p-6">
+          <h3 class="text-xl font-semibold mb-1">Enquire with ${esc(state.settings.brandName)}</h3>
+          <p class="text-xs text-[#6e6e73] mb-4">Ask about livestock, visits, or recurring deliveries.</p>
+          <form id="enquiry-form" class="space-y-3">
+            <input name="name" required placeholder="Your Name" class="w-full px-4 py-2.5 rounded-xl border border-black/15 text-sm" />
+            <input name="email" type="email" required placeholder="Your Email" class="w-full px-4 py-2.5 rounded-xl border border-black/15 text-sm" />
+            <select name="animalId" class="w-full px-4 py-2.5 rounded-xl border border-black/15 text-sm bg-white">
+              <option value="">General Enquiry</option>
+              ${state.animals.map((a) => `<option value="${esc(a.id)}" ${defaultAnimalId === a.id ? "selected" : ""}>${esc(a.title)}</option>`).join("")}
+            </select>
+            <input name="subject" required placeholder="Subject" class="w-full px-4 py-2.5 rounded-xl border border-black/15 text-sm" />
+            <textarea name="message" required rows="3" placeholder="How can we help?" class="w-full px-4 py-2.5 rounded-xl border border-black/15 text-sm"></textarea>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" id="modal-cancel" class="px-4 py-2 rounded-full text-sm bg-black/5 cursor-pointer">Cancel</button>
+              <button type="submit" class="hero-pill-primary px-5 py-2 rounded-full text-sm font-medium cursor-pointer">Send Enquiry</button>
+            </div>
+          </form>
+        </div>
+      `);
+      document.getElementById("modal-cancel").onclick = closeModal;
+      document.getElementById("enquiry-form").onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        state.enquiries.unshift({
+          id: uid("ENQ"),
+          name: fd.get("name"),
+          email: fd.get("email"),
+          animalId: fd.get("animalId"),
+          subject: fd.get("subject"),
+          message: fd.get("message"),
+          date: nowStamp(),
+          status: "New",
+          adminReply: ""
+        });
+        saveState();
+        closeModal();
+        showToast("Enquiry sent — we will get back to you soon.");
+      };
+    }
+
+    // =========================================================================
+    // Main Render & Global Listeners
+    // =========================================================================
+    function render() {
+      renderChrome();
+      const main = document.getElementById("app-main");
+      if (currentView.name === "animal") main.innerHTML = renderAnimalPage();
+      else if (currentView.name === "shop") main.innerHTML = renderShop();
+      else if (currentView.name === "admin") main.innerHTML = renderAdmin();
+      else main.innerHTML = renderHome();
+
+      // View-specific bindings
+      main.querySelectorAll("[data-nav]").forEach((b) => b.onclick = () => navigate({ name: b.getAttribute("data-nav") }));
+      main.querySelectorAll("[data-view-animal]").forEach((b) => b.onclick = () => navigate({ name: "animal", animalId: b.getAttribute("data-view-animal") }));
+      main.querySelectorAll("[data-shop-animal]").forEach((b) => b.onclick = () => navigate({ name: "shop", productFilter: b.getAttribute("data-shop-animal") }));
+      main.querySelectorAll("[data-add-cart]").forEach((b) => b.onclick = () => addToCart(b.getAttribute("data-add-cart")));
+      main.querySelectorAll("[data-filter-cat]").forEach((b) => b.onclick = () => navigate({ productFilter: b.getAttribute("data-filter-cat") }));
+      main.querySelectorAll("[data-admin-tab]").forEach((b) => b.onclick = () => navigate({ adminTab: b.getAttribute("data-admin-tab") }));
+
+      const homeEnq = document.getElementById("home-enquire-btn");
+      if (homeEnq) homeEnq.onclick = () => openEnquiryModal();
+      const animEnq = document.getElementById("animal-enquire-btn");
+      if (animEnq) animEnq.onclick = () => openEnquiryModal(animEnq.getAttribute("data-animal-id"));
+
+      const searchEl = document.getElementById("shop-search");
+      if (searchEl) {
+        searchEl.oninput = (e) => {
+          currentView.productSearch = e.target.value;
+          const pos = e.target.selectionStart;
+          render();
+          const newEl = document.getElementById("shop-search");
+          if (newEl) { newEl.focus(); newEl.setSelectionRange(pos, pos); }
+        };
+      }
+
+      main.querySelectorAll("[data-order-status]").forEach((sel) => {
+        sel.onchange = () => {
+          const order = state.orders.find((o) => o.id === sel.getAttribute("data-order-status"));
+          if (order) { order.status = sel.value; saveState(); showToast("Order status updated"); }
+        };
+      });
+
+      const settingsForm = document.getElementById("admin-settings-form");
+      if (settingsForm) {
+        settingsForm.onsubmit = (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          state.settings.brandName = fd.get("brandName");
+          state.settings.ribbonText = fd.get("ribbonText");
+          state.settings.phone = fd.get("phone");
+          state.settings.email = fd.get("email");
+          saveState();
+          renderChrome();
+          showToast("Settings saved");
+        };
+      }
+
+      const resetBtn = document.getElementById("admin-reset-btn");
+      if (resetBtn) {
+        resetBtn.onclick = () => {
+          localStorage.removeItem(STORAGE_KEY);
+          state = createSeedState();
+          render();
+          showToast("Demo data reset");
+        };
+      }
+
+      refreshIcons();
+    }
+
+    // Global button listeners
+    document.getElementById("nav-brand-btn").onclick = () => navigate({ name: "home" });
+    document.getElementById("btn-open-enquiry").onclick = () => openEnquiryModal();
+    document.getElementById("btn-open-admin").onclick = () => navigate({ name: "admin" });
+    document.getElementById("btn-mobile-menu").onclick = () => document.getElementById("mobile-menu").classList.toggle("hidden");
+    document.getElementById("btn-open-cart").onclick = () => {
+      renderCart();
+      document.getElementById("cart-overlay").classList.remove("hidden");
+    };
+    document.getElementById("btn-close-cart").onclick = () => document.getElementById("cart-overlay").classList.add("hidden");
+    document.getElementById("cart-overlay").onclick = (e) => {
+      if (e.target.id === "cart-overlay") document.getElementById("cart-overlay").classList.add("hidden");
+    };
+
+    render();
+  </script>
+</body>
+</html>
